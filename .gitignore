@@ -1,0 +1,25 @@
+# Build outputs
+bin/
+obj/
+
+# Packages
+/packages/
+
+# Rider / ReSharper
+riderModule.iml
+/.idea/
+/_ReSharper.Caches/
+
+# User-specific files
+*.user
+*.DotSettings.user
+
+# VS Code
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

@@ -8,6 +8,7 @@ obj/
 # Rider / ReSharper
 riderModule.iml
 /.idea/
+.idea/
 /_ReSharper.Caches/
 
 # User-specific files

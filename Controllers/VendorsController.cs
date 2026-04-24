@@ -1,0 +1,83 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using VehoraBackend.Data;
+using VehoraBackend.DTOs;
+using VehoraBackend.Models;
+
+namespace VehoraBackend.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+[Authorize(Roles = "Admin")]
+public class VendorsController : ControllerBase
+{
+    private readonly AppDbContext _db;
+
+    public VendorsController(AppDbContext db)
+    {
+        _db = db;
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GetAll()
+    {
+        var vendors = await _db.Vendors
+            .Select(v => new VendorResponse(v.Id, v.Name, v.ContactPerson, v.Phone, v.Email, v.Address, v.CreatedAt))
+            .ToListAsync();
+        return Ok(vendors);
+    }
+
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetById(int id)
+    {
+        var v = await _db.Vendors.FindAsync(id);
+        if (v == null) return NotFound(new { message = "Vendor not found." });
+        return Ok(new VendorResponse(v.Id, v.Name, v.ContactPerson, v.Phone, v.Email, v.Address, v.CreatedAt));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Create([FromBody] CreateVendorRequest request)
+    {
+        var vendor = new Vendor
+        {
+            Name = request.Name,
+            ContactPerson = request.ContactPerson,
+            Phone = request.Phone,
+            Email = request.Email,
+            Address = request.Address,
+        };
+
+        _db.Vendors.Add(vendor);
+        await _db.SaveChangesAsync();
+        return CreatedAtAction(nameof(GetById), new { id = vendor.Id },
+            new VendorResponse(vendor.Id, vendor.Name, vendor.ContactPerson, vendor.Phone, vendor.Email, vendor.Address, vendor.CreatedAt));
+    }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Update(int id, [FromBody] UpdateVendorRequest request)
+    {
+        var vendor = await _db.Vendors.FindAsync(id);
+        if (vendor == null) return NotFound(new { message = "Vendor not found." });
+
+        vendor.Name = request.Name;
+        vendor.ContactPerson = request.ContactPerson;
+        vendor.Phone = request.Phone;
+        vendor.Email = request.Email;
+        vendor.Address = request.Address;
+
+        await _db.SaveChangesAsync();
+        return Ok(new VendorResponse(vendor.Id, vendor.Name, vendor.ContactPerson, vendor.Phone, vendor.Email, vendor.Address, vendor.CreatedAt));
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var vendor = await _db.Vendors.FindAsync(id);
+        if (vendor == null) return NotFound(new { message = "Vendor not found." });
+
+        _db.Vendors.Remove(vendor);
+        await _db.SaveChangesAsync();
+        return NoContent();
+    }
+}

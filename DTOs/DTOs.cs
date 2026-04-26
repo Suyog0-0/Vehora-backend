@@ -23,3 +23,51 @@ public record VendorResponse(int Id, string Name, string ContactPerson, string P
 public record CreateCustomerRequest(string FullName, string Phone, string Email, string Address, string VehicleNumber, string VehicleMake, string VehicleModel, int VehicleYear);
 public record UpdateCustomerRequest(string FullName, string Phone, string Email, string Address, string VehicleNumber, string VehicleMake, string VehicleModel, int VehicleYear);
 public record CustomerResponse(int Id, string FullName, string Phone, string Email, string Address, string VehicleNumber, string VehicleMake, string VehicleModel, int VehicleYear, string RegisteredBy, DateTime CreatedAt);
+
+
+
+// Financial Reports
+
+public record FinancialReportResponse(
+    string Period,
+    decimal TotalRevenue,
+    decimal TotalExpenses,
+    decimal NetProfit,
+    int TotalSalesInvoices,
+    int TotalPurchaseInvoices
+);
+
+
+// Customer Reports
+public record TopSpenderResponse(
+    int CustomerId,
+    string FullName,
+    string Phone,
+    string Email,
+    decimal TotalSpent,
+    int TotalInvoices
+);
+
+
+public record RegularCustomerResponse(
+    int CustomerId,
+    string FullName,
+    string Phone,
+    string Email,
+    int PurchaseCount,
+    DateTime LastPurchaseDate
+);
+
+
+public record OverdueCreditResponse(
+    int CustomerId,
+    string FullName,
+    string Phone,
+    string Email,
+    decimal OutstandingAmount,
+    int OldestOverdueDays
+);
+
+
+
+

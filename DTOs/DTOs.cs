@@ -70,9 +70,6 @@ public record OverdueCreditResponse(
 
 
 
-
-public record CustomerResponse(int Id, string FullName, string Phone, string Email, string Address, string VehicleNumber, string VehicleMake, string VehicleModel, int VehicleYear, string RegisteredBy, DateTime CreatedAt);
-
 // Service Appointments
 public record CreateServiceAppointmentRequest(DateTime ScheduledDate, string ServiceType, string VehicleDetails, string? Notes);
 public record UpdateServiceAppointmentRequest(DateTime ScheduledDate, string ServiceType, string VehicleDetails, string? Notes);
@@ -95,3 +92,39 @@ public record CustomerHistoryResponse(List<CustomerServiceHistoryItem> ServiceHi
 
 // API Response Wrapper
 public record ApiResponse<T>(bool Success, string Message, T Data, DateTime Timestamp);
+
+// Purchase Invoices
+public record CreatePurchaseInvoiceRequest(
+    int VendorId,
+    DateTime InvoiceDate,
+    string? Notes,
+    List<CreatePurchaseInvoiceItemRequest> Items
+);
+
+public record CreatePurchaseInvoiceItemRequest(
+    int PartId,
+    int Quantity,
+    decimal UnitPrice
+);
+
+public record PurchaseInvoiceItemResponse(
+    int Id,
+    int PartId,
+    string PartName,
+    string PartCategory,
+    int Quantity,
+    decimal UnitPrice,
+    decimal TotalPrice
+);
+
+public record PurchaseInvoiceResponse(
+    int Id,
+    int VendorId,
+    string VendorName,
+    string CreatedByName,
+    DateTime InvoiceDate,
+    decimal TotalAmount,
+    string? Notes,
+    DateTime CreatedAt,
+    List<PurchaseInvoiceItemResponse> Items
+);

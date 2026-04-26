@@ -62,7 +62,7 @@ using (var scope = app.Services.CreateScope())
         {
             FullName = "Admin",
             Email = "admin@vehora.com",
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword("Aakriti123"),
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword("qwe123"),
 
             Role = "Admin",
             Phone = "0000000000",

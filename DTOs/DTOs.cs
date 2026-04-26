@@ -128,3 +128,44 @@ public record PurchaseInvoiceResponse(
     DateTime CreatedAt,
     List<PurchaseInvoiceItemResponse> Items
 );
+
+// Sales Invoices
+public record CreateSalesInvoiceRequest(
+    int CustomerId,
+    bool IsPaid,
+    string? Notes,
+    List<CreateSalesInvoiceItemRequest> Items
+);
+
+public record CreateSalesInvoiceItemRequest(
+    int PartId,
+    int Quantity,
+    decimal UnitPrice
+);
+
+public record SalesInvoiceItemResponse(
+    int Id,
+    int PartId,
+    string PartName,
+    string PartCategory,
+    int Quantity,
+    decimal UnitPrice,
+    decimal TotalPrice
+);
+
+public record SalesInvoiceResponse(
+    int Id,
+    int CustomerId,
+    string CustomerName,
+    string CustomerPhone,
+    string VehicleNumber,
+    string CreatedByName,
+    DateTime InvoiceDate,
+    decimal SubTotal,
+    decimal DiscountAmount,
+    decimal TotalAmount,
+    bool IsPaid,
+    string? Notes,
+    DateTime CreatedAt,
+    List<SalesInvoiceItemResponse> Items
+);

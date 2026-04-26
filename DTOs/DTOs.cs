@@ -23,3 +23,26 @@ public record VendorResponse(int Id, string Name, string ContactPerson, string P
 public record CreateCustomerRequest(string FullName, string Phone, string Email, string Address, string VehicleNumber, string VehicleMake, string VehicleModel, int VehicleYear);
 public record UpdateCustomerRequest(string FullName, string Phone, string Email, string Address, string VehicleNumber, string VehicleMake, string VehicleModel, int VehicleYear);
 public record CustomerResponse(int Id, string FullName, string Phone, string Email, string Address, string VehicleNumber, string VehicleMake, string VehicleModel, int VehicleYear, string RegisteredBy, DateTime CreatedAt);
+
+// Service Appointments
+public record CreateServiceAppointmentRequest(DateTime ScheduledDate, string ServiceType, string VehicleDetails, string? Notes);
+public record UpdateServiceAppointmentRequest(DateTime ScheduledDate, string ServiceType, string VehicleDetails, string? Notes);
+public record ServiceAppointmentResponse(int Id, DateTime ScheduledDate, string ServiceType, string VehicleDetails, string Status, string? Notes, DateTime CreatedAt, DateTime UpdatedAt);
+
+// Part Requests
+public record CreatePartRequestRequest(string PartName, string Category, string? Manufacturer, string? PartNumber, string VehicleCompatibility, int QuantityRequested, decimal? MaxPrice, string? Description);
+public record UpdatePartRequestRequest(string PartName, string Category, string? Manufacturer, string? PartNumber, string VehicleCompatibility, int QuantityRequested, decimal? MaxPrice, string? Description);
+public record PartRequestResponse(int Id, string PartName, string Category, string? Manufacturer, string? PartNumber, string VehicleCompatibility, int QuantityRequested, decimal? MaxPrice, string? Description, string Status, DateTime CreatedAt, DateTime UpdatedAt);
+
+// Service Reviews
+public record CreateServiceReviewRequest(int Rating, string Title, string ReviewText, bool WouldRecommend, string? ServiceType);
+public record UpdateServiceReviewRequest(int Rating, string Title, string ReviewText, bool WouldRecommend, string? ServiceType);
+public record ServiceReviewResponse(int Id, int Rating, string Title, string ReviewText, bool WouldRecommend, string? ServiceType, bool IsApproved, DateTime CreatedAt, DateTime UpdatedAt);
+
+// Customer History
+public record CustomerServiceHistoryItem(int Id, DateTime ServiceDate, string ServiceType, string Status, decimal? Cost);
+public record CustomerPurchaseHistoryItem(int Id, string PartName, string Category, int Quantity, decimal UnitPrice, decimal TotalPrice, DateTime PurchaseDate);
+public record CustomerHistoryResponse(List<CustomerServiceHistoryItem> ServiceHistory, List<CustomerPurchaseHistoryItem> PurchaseHistory);
+
+// API Response Wrapper
+public record ApiResponse<T>(bool Success, string Message, T Data, DateTime Timestamp);

@@ -1,0 +1,347 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Migrations\\20260426095950_AddServiceAppointmentTable.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Migrations\\20260426095950_AddServiceAppointmentTable.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|d:\\onedrive\\desktop\\year3\\application development\\sem2\\coursework\\vehora-backend\\services\\jwtservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|solutionrelative:services\\jwtservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|d:\\onedrive\\desktop\\year3\\application development\\sem2\\coursework\\vehora-backend\\models\\serviceappointment.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|solutionrelative:models\\serviceappointment.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|d:\\onedrive\\desktop\\year3\\application development\\sem2\\coursework\\vehora-backend\\models\\partrequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|solutionrelative:models\\partrequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|d:\\onedrive\\desktop\\year3\\application development\\sem2\\coursework\\vehora-backend\\dtos\\dtos.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|solutionrelative:dtos\\dtos.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|d:\\onedrive\\desktop\\year3\\application development\\sem2\\coursework\\vehora-backend\\data\\appdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|solutionrelative:data\\appdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|d:\\onedrive\\desktop\\year3\\application development\\sem2\\coursework\\vehora-backend\\controllers\\servicereviewscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|solutionrelative:controllers\\servicereviewscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|d:\\onedrive\\desktop\\year3\\application development\\sem2\\coursework\\vehora-backend\\controllers\\serviceappointmentscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|solutionrelative:controllers\\serviceappointmentscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|d:\\onedrive\\desktop\\year3\\application development\\sem2\\coursework\\vehora-backend\\controllers\\partrequestscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|solutionrelative:controllers\\partrequestscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|d:\\onedrive\\desktop\\year3\\application development\\sem2\\coursework\\vehora-backend\\controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|solutionrelative:controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|d:\\onedrive\\desktop\\year3\\application development\\sem2\\coursework\\vehora-backend\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|d:\\onedrive\\desktop\\year3\\application development\\sem2\\coursework\\vehora-backend\\appsettings.development.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|solutionrelative:appsettings.development.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|d:\\onedrive\\desktop\\year3\\application development\\sem2\\coursework\\vehora-backend\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|solutionrelative:appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|d:\\onedrive\\desktop\\year3\\application development\\sem2\\coursework\\vehora-backend\\models\\customer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|solutionrelative:models\\customer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|d:\\onedrive\\desktop\\year3\\application development\\sem2\\coursework\\vehora-backend\\data\\appdbcontextfactory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|solutionrelative:data\\appdbcontextfactory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|d:\\onedrive\\desktop\\year3\\application development\\sem2\\coursework\\vehora-backend\\controllers\\staffcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|solutionrelative:controllers\\staffcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|d:\\onedrive\\desktop\\year3\\application development\\sem2\\coursework\\vehora-backend\\controllers\\partscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|solutionrelative:controllers\\partscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|d:\\onedrive\\desktop\\year3\\application development\\sem2\\coursework\\vehora-backend\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|solutionrelative:properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|d:\\onedrive\\desktop\\year3\\application development\\sem2\\coursework\\vehora-backend\\vehora-backend.csproj||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|",
+      "RelativeMoniker": "D:0:0:{15DF109D-1EC2-4904-876A-2006D17175B4}|vehora-backend.csproj|solutionrelative:vehora-backend.csproj||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Program Files\\dotnet\\sdk\\9.0.304\\Sdks\\Microsoft.NET.Sdk\\targets\\Microsoft.NET.TargetFrameworkInference.targets||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "20260426095950_AddServiceAppointmentTable.cs",
+              "DocumentMoniker": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Migrations\\20260426095950_AddServiceAppointmentTable.cs",
+              "RelativeDocumentMoniker": "Migrations\\20260426095950_AddServiceAppointmentTable.cs",
+              "ToolTip": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Migrations\\20260426095950_AddServiceAppointmentTable.cs",
+              "RelativeToolTip": "Migrations\\20260426095950_AddServiceAppointmentTable.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-26T09:59:50.342Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "ServiceAppointment.cs",
+              "DocumentMoniker": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Models\\ServiceAppointment.cs",
+              "RelativeDocumentMoniker": "Models\\ServiceAppointment.cs",
+              "ToolTip": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Models\\ServiceAppointment.cs",
+              "RelativeToolTip": "Models\\ServiceAppointment.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-26T09:59:16.212Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "PartRequest.cs",
+              "DocumentMoniker": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Models\\PartRequest.cs",
+              "RelativeDocumentMoniker": "Models\\PartRequest.cs",
+              "ToolTip": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Models\\PartRequest.cs",
+              "RelativeToolTip": "Models\\PartRequest.cs",
+              "ViewState": "AgIAAEEAAAAAAAAAAAAUwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-26T09:58:55.827Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "ServiceReviewsController.cs",
+              "DocumentMoniker": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Controllers\\ServiceReviewsController.cs",
+              "RelativeDocumentMoniker": "Controllers\\ServiceReviewsController.cs",
+              "ToolTip": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Controllers\\ServiceReviewsController.cs",
+              "RelativeToolTip": "Controllers\\ServiceReviewsController.cs",
+              "ViewState": "AgIAAKcAAAAAAAAAAAAswAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-26T09:58:37.683Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "ServiceAppointmentsController.cs",
+              "DocumentMoniker": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Controllers\\ServiceAppointmentsController.cs",
+              "RelativeDocumentMoniker": "Controllers\\ServiceAppointmentsController.cs",
+              "ToolTip": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Controllers\\ServiceAppointmentsController.cs",
+              "RelativeToolTip": "Controllers\\ServiceAppointmentsController.cs",
+              "ViewState": "AgIAAKQAAAAAAAAAAAAswAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-26T09:58:25.566Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "DTOs.cs",
+              "DocumentMoniker": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\DTOs\\DTOs.cs",
+              "RelativeDocumentMoniker": "DTOs\\DTOs.cs",
+              "ToolTip": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\DTOs\\DTOs.cs",
+              "RelativeToolTip": "DTOs\\DTOs.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-26T09:46:04.62Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "JwtService.cs",
+              "DocumentMoniker": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Services\\JwtService.cs",
+              "RelativeDocumentMoniker": "Services\\JwtService.cs",
+              "ToolTip": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Services\\JwtService.cs",
+              "RelativeToolTip": "Services\\JwtService.cs",
+              "ViewState": "AgIAABIAAAAAAAAAAAAYwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-26T09:47:21.318Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "PartRequestsController.cs",
+              "DocumentMoniker": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Controllers\\PartRequestsController.cs",
+              "RelativeDocumentMoniker": "Controllers\\PartRequestsController.cs",
+              "ToolTip": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Controllers\\PartRequestsController.cs",
+              "RelativeToolTip": "Controllers\\PartRequestsController.cs",
+              "ViewState": "AgIAALwAAAAAAAAAAAAswAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-26T09:58:19.065Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
+              "Title": "AppDbcontextFactory.cs",
+              "DocumentMoniker": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Data\\AppDbcontextFactory.cs",
+              "RelativeDocumentMoniker": "Data\\AppDbcontextFactory.cs",
+              "ToolTip": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Data\\AppDbcontextFactory.cs",
+              "RelativeToolTip": "Data\\AppDbcontextFactory.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-26T09:45:34.337Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "AppDbContext.cs",
+              "DocumentMoniker": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Data\\AppDbContext.cs",
+              "RelativeDocumentMoniker": "Data\\AppDbContext.cs",
+              "ToolTip": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Data\\AppDbContext.cs",
+              "RelativeToolTip": "Data\\AppDbContext.cs",
+              "ViewState": "AgIAAAwAAAAAAAAAAAA7wAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-26T09:44:07.487Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "Customer.cs",
+              "DocumentMoniker": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Models\\Customer.cs",
+              "RelativeDocumentMoniker": "Models\\Customer.cs",
+              "ToolTip": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Models\\Customer.cs",
+              "RelativeToolTip": "Models\\Customer.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-26T09:47:17.743Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\appsettings.json",
+              "RelativeDocumentMoniker": "appsettings.json",
+              "ToolTip": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\appsettings.json",
+              "RelativeToolTip": "appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAAfAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-04-25T12:44:52.248Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "appsettings.Development.json",
+              "DocumentMoniker": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\appsettings.Development.json",
+              "RelativeDocumentMoniker": "appsettings.Development.json",
+              "ToolTip": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\appsettings.Development.json",
+              "RelativeToolTip": "appsettings.Development.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAIAAABXAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-04-25T13:14:23.53Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "Program.cs",
+              "DocumentMoniker": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Program.cs",
+              "RelativeDocumentMoniker": "Program.cs",
+              "ToolTip": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Program.cs",
+              "RelativeToolTip": "Program.cs",
+              "ViewState": "AgIAAE4AAAAAAAAAAAAAACgAAABkAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-25T12:41:51.925Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "AuthController.cs",
+              "DocumentMoniker": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Controllers\\AuthController.cs",
+              "RelativeDocumentMoniker": "Controllers\\AuthController.cs",
+              "ToolTip": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Controllers\\AuthController.cs",
+              "RelativeToolTip": "Controllers\\AuthController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-26T09:42:50.175Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 15,
+              "Title": "StaffController.cs",
+              "DocumentMoniker": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Controllers\\StaffController.cs",
+              "RelativeDocumentMoniker": "Controllers\\StaffController.cs",
+              "ToolTip": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Controllers\\StaffController.cs",
+              "RelativeToolTip": "Controllers\\StaffController.cs",
+              "ViewState": "AgIAAEIAAAAAAAAAAAAowAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-26T09:43:59.143Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 16,
+              "Title": "PartsController.cs",
+              "DocumentMoniker": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Controllers\\PartsController.cs",
+              "RelativeDocumentMoniker": "Controllers\\PartsController.cs",
+              "ToolTip": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Controllers\\PartsController.cs",
+              "RelativeToolTip": "Controllers\\PartsController.cs",
+              "ViewState": "AgIAADwAAAAAAAAAAAAowAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-26T09:43:37.773Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 18,
+              "Title": "vehora-backend",
+              "DocumentMoniker": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\vehora-backend.csproj",
+              "RelativeDocumentMoniker": "vehora-backend.csproj",
+              "ToolTip": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\vehora-backend.csproj",
+              "RelativeToolTip": "vehora-backend.csproj",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-04-25T15:10:23.89Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 17,
+              "Title": "launchSettings.json",
+              "DocumentMoniker": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Properties\\launchSettings.json",
+              "RelativeDocumentMoniker": "Properties\\launchSettings.json",
+              "ToolTip": "D:\\OneDrive\\Desktop\\Year3\\Application Development\\Sem2\\Coursework\\Vehora-backend\\Properties\\launchSettings.json",
+              "RelativeToolTip": "Properties\\launchSettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-04-25T15:09:54.037Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 19,
+              "Title": "Microsoft.NET.TargetFrameworkInference.targets",
+              "DocumentMoniker": "C:\\Program Files\\dotnet\\sdk\\9.0.304\\Sdks\\Microsoft.NET.Sdk\\targets\\Microsoft.NET.TargetFrameworkInference.targets",
+              "ToolTip": "C:\\Program Files\\dotnet\\sdk\\9.0.304\\Sdks\\Microsoft.NET.Sdk\\targets\\Microsoft.NET.TargetFrameworkInference.targets",
+              "ViewState": "AgIAAFkAAAAAAAAAAAAewKoAAAAEAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003801|",
+              "WhenOpened": "2026-04-25T12:37:35.687Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

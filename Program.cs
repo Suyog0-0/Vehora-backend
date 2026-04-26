@@ -2,6 +2,7 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Scalar.AspNetCore;
 using VehoraBackend.Data;
 using VehoraBackend.Services;
 
@@ -37,13 +38,15 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-            policy.WithOrigins("http://localhost:5000", "http://localhost:3000")
-                .AllowAnyHeader()
-                .AllowAnyMethod();
+        policy.WithOrigins("http://localhost:5000", "http://localhost:3000", "http://localhost:7000")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
     });
 });
 
 builder.Services.AddControllers();
+
+builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
@@ -66,6 +69,12 @@ using (var scope = app.Services.CreateScope())
         });
         db.SaveChanges();
     }
+}
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.MapScalarApiReference();
 }
 
 app.UseCors("AllowFrontend");

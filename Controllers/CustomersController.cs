@@ -112,4 +112,45 @@ public class CustomersController : ControllerBase
         await _db.SaveChangesAsync();
         return NoContent();
     }
+
+    // SEARCH CUSTOMERS 
+    [HttpGet("search")]
+    public async Task<IActionResult> Search(
+        [FromQuery] string? name,
+        [FromQuery] string? phone,
+        [FromQuery] string? vehicleNumber)
+    {
+        if (string.IsNullOrEmpty(name) && string.IsNullOrEmpty(phone) && string.IsNullOrEmpty(vehicleNumber))
+        {
+            return BadRequest(new { message = "Provide at least one search parameter." });
+        }
+
+        var query = _db.Customers
+            .Include(c => c.RegisteredBy)
+            .AsQueryable();
+
+        if (!string.IsNullOrEmpty(name))
+        {
+            query = query.Where(c => c.FullName.ToLower().Contains(name.ToLower()));
+        }
+
+        if (!string.IsNullOrEmpty(phone))
+        {
+            query = query.Where(c => c.Phone.Contains(phone));
+        }
+
+        if (!string.IsNullOrEmpty(vehicleNumber))
+        {
+            query = query.Where(c => c.VehicleNumber.ToLower().Contains(vehicleNumber.ToLower()));
+        }
+
+        var result = await query
+            .Select(c => new CustomerResponse(
+                c.Id, c.FullName, c.Phone, c.Email, c.Address,
+                c.VehicleNumber, c.VehicleMake, c.VehicleModel, c.VehicleYear,
+                c.RegisteredBy!.FullName, c.CreatedAt))
+            .ToListAsync();
+
+        return Ok(result);
+    }
 }

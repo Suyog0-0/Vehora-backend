@@ -33,19 +33,18 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization();
 
-// CORS - allow React frontend
+// CORS
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.WithOrigins("http://localhost:5000", "http://localhost:3000", "http://localhost:7000")
-            .AllowAnyHeader()
-            .AllowAnyMethod();
+        policy.AllowAnyOrigin()
+              .AllowAnyHeader()
+              .AllowAnyMethod();
     });
 });
 
 builder.Services.AddControllers();
-
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -63,7 +62,6 @@ using (var scope = app.Services.CreateScope())
             FullName = "Admin",
             Email = "admin@vehora.com",
             PasswordHash = BCrypt.Net.BCrypt.HashPassword("qwe123"),
-
             Role = "Admin",
             Phone = "0000000000",
         });
@@ -71,14 +69,15 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
+app.UseCors("AllowFrontend");
+app.UseAuthentication();
+app.UseAuthorization();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference();
 }
 
-app.UseCors("AllowFrontend");
-app.UseAuthentication();
-app.UseAuthorization();
 app.MapControllers();
 app.Run();

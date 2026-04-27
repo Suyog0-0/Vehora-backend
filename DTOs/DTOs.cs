@@ -70,4 +70,102 @@ public record OverdueCreditResponse(
 
 
 
+// Service Appointments
+public record CreateServiceAppointmentRequest(DateTime ScheduledDate, string ServiceType, string VehicleDetails, string? Notes);
+public record UpdateServiceAppointmentRequest(DateTime ScheduledDate, string ServiceType, string VehicleDetails, string? Notes);
+public record ServiceAppointmentResponse(int Id, DateTime ScheduledDate, string ServiceType, string VehicleDetails, string Status, string? Notes, DateTime CreatedAt, DateTime UpdatedAt);
 
+// Part Requests
+public record CreatePartRequestRequest(string PartName, string Category, string? Manufacturer, string? PartNumber, string VehicleCompatibility, int QuantityRequested, decimal? MaxPrice, string? Description);
+public record UpdatePartRequestRequest(string PartName, string Category, string? Manufacturer, string? PartNumber, string VehicleCompatibility, int QuantityRequested, decimal? MaxPrice, string? Description);
+public record PartRequestResponse(int Id, string PartName, string Category, string? Manufacturer, string? PartNumber, string VehicleCompatibility, int QuantityRequested, decimal? MaxPrice, string? Description, string Status, DateTime CreatedAt, DateTime UpdatedAt);
+
+// Service Reviews
+public record CreateServiceReviewRequest(int Rating, string Title, string ReviewText, bool WouldRecommend, string? ServiceType);
+public record UpdateServiceReviewRequest(int Rating, string Title, string ReviewText, bool WouldRecommend, string? ServiceType);
+public record ServiceReviewResponse(int Id, int Rating, string Title, string ReviewText, bool WouldRecommend, string? ServiceType, bool IsApproved, DateTime CreatedAt, DateTime UpdatedAt);
+
+// Customer History
+public record CustomerServiceHistoryItem(int Id, DateTime ServiceDate, string ServiceType, string Status, decimal? Cost);
+public record CustomerPurchaseHistoryItem(int Id, string PartName, string Category, int Quantity, decimal UnitPrice, decimal TotalPrice, DateTime PurchaseDate);
+public record CustomerHistoryResponse(List<CustomerServiceHistoryItem> ServiceHistory, List<CustomerPurchaseHistoryItem> PurchaseHistory);
+
+// API Response Wrapper
+public record ApiResponse<T>(bool Success, string Message, T Data, DateTime Timestamp);
+
+// Purchase Invoices
+public record CreatePurchaseInvoiceRequest(
+    int VendorId,
+    DateTime InvoiceDate,
+    string? Notes,
+    List<CreatePurchaseInvoiceItemRequest> Items
+);
+
+public record CreatePurchaseInvoiceItemRequest(
+    int PartId,
+    int Quantity,
+    decimal UnitPrice
+);
+
+public record PurchaseInvoiceItemResponse(
+    int Id,
+    int PartId,
+    string PartName,
+    string PartCategory,
+    int Quantity,
+    decimal UnitPrice,
+    decimal TotalPrice
+);
+
+public record PurchaseInvoiceResponse(
+    int Id,
+    int VendorId,
+    string VendorName,
+    string CreatedByName,
+    DateTime InvoiceDate,
+    decimal TotalAmount,
+    string? Notes,
+    DateTime CreatedAt,
+    List<PurchaseInvoiceItemResponse> Items
+);
+
+// Sales Invoices
+public record CreateSalesInvoiceRequest(
+    int CustomerId,
+    bool IsPaid,
+    string? Notes,
+    List<CreateSalesInvoiceItemRequest> Items
+);
+
+public record CreateSalesInvoiceItemRequest(
+    int PartId,
+    int Quantity,
+    decimal UnitPrice
+);
+
+public record SalesInvoiceItemResponse(
+    int Id,
+    int PartId,
+    string PartName,
+    string PartCategory,
+    int Quantity,
+    decimal UnitPrice,
+    decimal TotalPrice
+);
+
+public record SalesInvoiceResponse(
+    int Id,
+    int CustomerId,
+    string CustomerName,
+    string CustomerPhone,
+    string VehicleNumber,
+    string CreatedByName,
+    DateTime InvoiceDate,
+    decimal SubTotal,
+    decimal DiscountAmount,
+    decimal TotalAmount,
+    bool IsPaid,
+    string? Notes,
+    DateTime CreatedAt,
+    List<SalesInvoiceItemResponse> Items
+);

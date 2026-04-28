@@ -2,7 +2,7 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Scalar.AspNetCore;
+using Microsoft.OpenApi.Models;
 using VehoraBackend.Data;
 using VehoraBackend.Services;
 
@@ -45,7 +45,42 @@ builder.Services.AddCors(options =>
 });
 
 builder.Services.AddControllers();
-builder.Services.AddOpenApi();
+// Swagger with JWT support
+builder.Services.AddSwaggerGen(c =>
+{
+c.SwaggerDoc("v1", new OpenApiInfo
+{
+    Title = "Vehora API",
+    Version = "v1",
+    Description = "Vehicle service center management API"
+});
+
+// JWT Bearer auth scheme for the Authorize button
+c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+{
+    Name = "Authorization",
+    Type = SecuritySchemeType.Http,
+    Scheme = "Bearer",
+    BearerFormat = "JWT",
+    In = ParameterLocation.Header,
+    Description = "Enter your JWT token. Example: eyJhbGci..."
+});
+
+c.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            Array.Empty<string>()
+        }
+    });
+});
 
 var app = builder.Build();
 
@@ -108,11 +143,14 @@ app.UseCors("AllowFrontend");
 app.UseAuthentication();
 app.UseAuthorization();
 
-if (app.Environment.IsDevelopment())
+app.UseSwagger();
+app.UseSwaggerUI(c =>
 {
-    app.MapOpenApi();
-    app.MapScalarApiReference();
-}
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "Vehora API v1");
+    c.RoutePrefix = "swagger";           // access at /swagger
+    c.DisplayRequestDuration();          // shows response time
+    c.DefaultModelsExpandDepth(-1);      // collapse schemas by default
+});
 
 app.MapControllers();
 app.Run();

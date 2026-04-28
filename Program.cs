@@ -38,7 +38,7 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.AllowAnyOrigin()
+        policy.WithOrigins("http://localhost:3000", "http://localhost:5173")
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
@@ -49,13 +49,14 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-// Auto-migrate and seed default admin on first run
+// Program.cs (seeding section only — replace the existing seed block)
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.Migrate();
 
-    if (!db.Staff.Any())
+    // Seed default Admin
+    if (!db.Staff.Any(s => s.Email == "admin@vehora.com"))
     {
         db.Staff.Add(new VehoraBackend.Models.Staff
         {
@@ -65,11 +66,45 @@ using (var scope = app.Services.CreateScope())
             Role = "Admin",
             Phone = "0000000000",
         });
+    }
+
+    // Seed default Staff
+    if (!db.Staff.Any(s => s.Email == "staff@gmail.com"))
+    {
+        db.Staff.Add(new VehoraBackend.Models.Staff
+        {
+            FullName = "Default Staff",
+            Email = "staff@gmail.com",
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword("qwe123"),
+            Role = "Staff",
+            Phone = "1111111111",
+        });
+    }
+
+    db.SaveChanges();
+
+    // Seed default Customer (needs a RegisteredByStaffId — use admin)
+    if (!db.Customers.Any(c => c.Email == "customer@gmail.com"))
+    {
+        var adminId = db.Staff.First(s => s.Email == "admin@vehora.com").Id;
+        db.Customers.Add(new VehoraBackend.Models.Customer
+        {
+            FullName = "Default Customer",
+            Email = "customer@gmail.com",
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword("qwe123"),
+            Phone = "2222222222",
+            Address = "Kathmandu",
+            VehicleNumber = "BA 1 CHA 0001",
+            VehicleMake = "Toyota",
+            VehicleModel = "Hilux",
+            VehicleYear = 2020,
+            RegisteredByStaffId = adminId,
+        });
         db.SaveChanges();
     }
 }
 
-app.UseCors("AllowFrontend");
+app.UseCors("AllowFrontend");  
 app.UseAuthentication();
 app.UseAuthorization();
 

@@ -10,6 +10,7 @@ namespace VehoraBackend.Controllers;
 
 /// <summary>
 /// Controller for managing customer service appointments.
+/// Provides endpoints for creating, retrieving, updating, and cancelling appointments.
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
@@ -30,7 +31,7 @@ public class ServiceAppointmentsController : ControllerBase
     public async Task<IActionResult> GetMyAppointments()
     {
         var customerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (customerIdClaim == null) 
+        if (customerIdClaim == null)
             return Unauthorized(new ApiResponse<string>(false, "Customer ID not found", string.Empty, DateTime.UtcNow));
 
         var customerId = int.Parse(customerIdClaim);
@@ -53,7 +54,7 @@ public class ServiceAppointmentsController : ControllerBase
     public async Task<IActionResult> GetAppointmentById(int id)
     {
         var customerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (customerIdClaim == null) 
+        if (customerIdClaim == null)
             return Unauthorized(new ApiResponse<string>(false, "Customer ID not found", string.Empty, DateTime.UtcNow));
 
         var customerId = int.Parse(customerIdClaim);
@@ -78,7 +79,7 @@ public class ServiceAppointmentsController : ControllerBase
     public async Task<IActionResult> CreateAppointment([FromBody] CreateServiceAppointmentRequest request)
     {
         var customerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (customerIdClaim == null) 
+        if (customerIdClaim == null)
             return Unauthorized(new ApiResponse<string>(false, "Customer ID not found", string.Empty, DateTime.UtcNow));
 
         var customerId = int.Parse(customerIdClaim);
@@ -87,10 +88,13 @@ public class ServiceAppointmentsController : ControllerBase
         if (request.ScheduledDate <= DateTime.UtcNow)
             return BadRequest(new ApiResponse<string>(false, "Scheduled date must be in the future", string.Empty, DateTime.UtcNow));
 
+        // Ensure ScheduledDate is explicitly set to UTC to avoid Npgsql.PostgresException
+        var utcScheduledDate = DateTime.SpecifyKind(request.ScheduledDate, DateTimeKind.Utc);
+
         var appointment = new ServiceAppointment
         {
             CustomerId = customerId,
-            ScheduledDate = request.ScheduledDate,
+            ScheduledDate = utcScheduledDate,
             ServiceType = request.ServiceType,
             VehicleDetails = request.VehicleDetails,
             Notes = request.Notes,
@@ -116,7 +120,7 @@ public class ServiceAppointmentsController : ControllerBase
     public async Task<IActionResult> UpdateAppointment(int id, [FromBody] UpdateServiceAppointmentRequest request)
     {
         var customerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (customerIdClaim == null) 
+        if (customerIdClaim == null)
             return Unauthorized(new ApiResponse<string>(false, "Customer ID not found", string.Empty, DateTime.UtcNow));
 
         var customerId = int.Parse(customerIdClaim);
@@ -135,7 +139,8 @@ public class ServiceAppointmentsController : ControllerBase
         if (request.ScheduledDate <= DateTime.UtcNow)
             return BadRequest(new ApiResponse<string>(false, "Scheduled date must be in the future", string.Empty, DateTime.UtcNow));
 
-        appointment.ScheduledDate = request.ScheduledDate;
+        // Ensure update date is also handled as UTC for database compatibility
+        appointment.ScheduledDate = DateTime.SpecifyKind(request.ScheduledDate, DateTimeKind.Utc);
         appointment.ServiceType = request.ServiceType;
         appointment.VehicleDetails = request.VehicleDetails;
         appointment.Notes = request.Notes;
@@ -152,13 +157,13 @@ public class ServiceAppointmentsController : ControllerBase
     }
 
     /// <summary>
-    /// Cancels a service appointment.
+    /// Cancels a service appointment by changing its status.
     /// </summary>
     [HttpDelete("{id}")]
     public async Task<IActionResult> CancelAppointment(int id)
     {
         var customerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (customerIdClaim == null) 
+        if (customerIdClaim == null)
             return Unauthorized(new ApiResponse<string>(false, "Customer ID not found", string.Empty, DateTime.UtcNow));
 
         var customerId = int.Parse(customerIdClaim);

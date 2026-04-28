@@ -15,11 +15,18 @@ public class ServiceAppointment
     public int CustomerId { get; set; }
     public Customer? Customer { get; set; }
 
+    private DateTime _scheduledDate;
     /// <summary>
     /// The scheduled date and time for the service appointment.
     /// </summary>
     [Required]
-    public DateTime ScheduledDate { get; set; }
+    public DateTime ScheduledDate
+    {
+        get => _scheduledDate;
+        set => _scheduledDate = value.Kind == DateTimeKind.Unspecified
+                                ? DateTime.SpecifyKind(value, DateTimeKind.Utc)
+                                : value.ToUniversalTime();
+    }
 
     /// <summary>
     /// The type of service requested (e.g., "Oil Change", "Brake Inspection", "General Maintenance").

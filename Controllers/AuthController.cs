@@ -25,10 +25,27 @@ public class AuthController : ControllerBase
         var staff = await _db.Staff
             .FirstOrDefaultAsync(s => s.Email == request.Email && s.IsActive);
 
-        if (staff == null || !BCrypt.Net.BCrypt.Verify(request.Password, staff.PasswordHash))
-            return Unauthorized(new { message = "Invalid email or password." });
+        if (staff != null && BCrypt.Net.BCrypt.Verify(request.Password, staff.PasswordHash))
+        {
+            var token = _jwt.GenerateToken(staff);
+            return Ok(new LoginResponse(token, staff.Role, staff.FullName, staff.Id));
+        }
 
-        var token = _jwt.GenerateToken(staff);
-        return Ok(new LoginResponse(token, staff.Role, staff.FullName, staff.Id));
+        // Try customer login if staff login fails
+        var customer = await _db.Customers
+            .FirstOrDefaultAsync(c => c.Email == request.Email);
+
+        if (customer != null)
+        {
+            // For customers, we'll use a simple password verification using email as password for now
+            // In production, customers should have proper passwords
+            if (request.Password == customer.Email) // Temporary: using email as password
+            {
+                var token = _jwt.GenerateCustomerToken(customer);
+                return Ok(new LoginResponse(token, "Customer", customer.FullName, customer.Id));
+            }
+        }
+
+        return Unauthorized(new { message = "Invalid email or password." });
     }
 }

@@ -19,6 +19,7 @@ public class AuthController : ControllerBase
         _jwt = jwt;
     }
 
+    // Staff login (Admin / Staff roles)
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginRequest request)
     {
@@ -30,5 +31,19 @@ public class AuthController : ControllerBase
 
         var token = _jwt.GenerateToken(staff);
         return Ok(new LoginResponse(token, staff.Role, staff.FullName, staff.Id));
+    }
+
+    // Customer login
+    [HttpPost("customer-login")]
+    public async Task<IActionResult> CustomerLogin([FromBody] LoginRequest request)
+    {
+        var customer = await _db.Customers
+            .FirstOrDefaultAsync(c => c.Email == request.Email);
+
+        if (customer == null || !BCrypt.Net.BCrypt.Verify(request.Password, customer.PasswordHash))
+            return Unauthorized(new { message = "Invalid email or password." });
+
+        var token = _jwt.GenerateToken(customer);
+        return Ok(new LoginResponse(token, "Customer", customer.FullName, customer.Id));
     }
 }

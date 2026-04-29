@@ -18,7 +18,7 @@ public class ReportsController : ControllerBase
         _db = db;
     }
 
-    // ── F1: Financial Reports (Admin only) ────────────────────────────────────
+    // F1: Financial Reports (Admin only)
 
     [HttpGet("financial/daily")]
     [Authorize(Roles = "Admin")]
@@ -111,7 +111,7 @@ public class ReportsController : ControllerBase
         ));
     }
 
-    // ── F9: Customer Reports (Staff and Admin) ────────────────────────────────
+    // F9: Customer Reports (Staff and Admin)
 
     [HttpGet("customers/top-spenders")]
     public async Task<IActionResult> GetTopSpenders([FromQuery] int top = 10)

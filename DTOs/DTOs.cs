@@ -169,3 +169,12 @@ public record SalesInvoiceResponse(
     DateTime CreatedAt,
     List<SalesInvoiceItemResponse> Items
 );
+
+
+
+// Profile
+public record ProfileResponse(int Id, string FullName, string Email, string Phone, string Role, bool IsActive, DateTime CreatedAt);
+public record UpdateProfileRequest(string FullName, string Email, string Phone, string? CurrentPassword, string? NewPassword);
+
+
+

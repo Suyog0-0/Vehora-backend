@@ -29,62 +29,84 @@ public class AppDbContext : DbContext
             .Property(p => p.Price)
             .HasColumnType("decimal(18,2)");
 
+        // Customer -> RegisteredBy (Staff) — restrict so deleting staff doesn't wipe customers
         modelBuilder.Entity<Customer>()
             .HasOne(c => c.RegisteredBy)
             .WithMany()
             .HasForeignKey(c => c.RegisteredByStaffId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // PurchaseInvoice -> Vendor
-        modelBuilder.Entity<PurchaseInvoice>()
-            .HasOne(p => p.Vendor)
+        // ServiceAppointment -> Customer — cascade so deleting customer removes their appointments
+        modelBuilder.Entity<ServiceAppointment>()
+            .HasOne(a => a.Customer)
             .WithMany()
-            .HasForeignKey(p => p.VendorId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        // PurchaseInvoice -> Staff
-        modelBuilder.Entity<PurchaseInvoice>()
-            .HasOne(p => p.CreatedBy)
-            .WithMany()
-            .HasForeignKey(p => p.CreatedByStaffId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        // Purchase Invoice decimal precision
-        modelBuilder.Entity<PurchaseInvoice>()
-            .Property(p => p.TotalAmount)
-            .HasColumnType("decimal(18, 2)");
-
-        // PurchaseInvoiceItem -> PurchaseInvoice
-        modelBuilder.Entity<PurchaseInvoiceItem>()
-            .HasOne(i => i.PurchaseInvoice)
-            .WithMany(p => p.Items)
-            .HasForeignKey(i => i.PurchaseInvoiceId)
+            .HasForeignKey(a => a.CustomerId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // PurchaseInvoiceItem -> Part
-        modelBuilder.Entity<PurchaseInvoiceItem>()
-            .HasOne(i => i.Part)
+        // PartRequest -> Customer — cascade
+        modelBuilder.Entity<PartRequest>()
+            .HasOne(pr => pr.Customer)
             .WithMany()
-            .HasForeignKey(i => i.PartId)
+            .HasForeignKey(pr => pr.CustomerId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // ServiceReview -> Customer — cascade
+        modelBuilder.Entity<ServiceReview>()
+            .HasOne(r => r.Customer)
+            .WithMany()
+            .HasForeignKey(r => r.CustomerId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // ServiceRecord -> Customer — cascade
+        modelBuilder.Entity<ServiceRecord>()
+            .HasOne(sr => sr.Customer)
+            .WithMany()
+            .HasForeignKey(sr => sr.CustomerId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // ServiceRecord -> ServiceAppointment — set null (appointment may already be deleted)
+        modelBuilder.Entity<ServiceRecord>()
+            .HasOne(sr => sr.ServiceAppointment)
+            .WithMany()
+            .HasForeignKey(sr => sr.ServiceAppointmentId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        // ServiceRecord -> Staff — restrict
+        modelBuilder.Entity<ServiceRecord>()
+            .HasOne(sr => sr.Staff)
+            .WithMany()
+            .HasForeignKey(sr => sr.StaffId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // PurchaseInvoiceItem decimal precision
-        modelBuilder.Entity<PurchaseInvoiceItem>()
-            .Property(i => i.UnitPrice)
-            .HasColumnType("decima(18,2)");
+        // PurchaseRecord -> Customer — cascade
+        modelBuilder.Entity<PurchaseRecord>()
+            .HasOne(pr => pr.Customer)
+            .WithMany()
+            .HasForeignKey(pr => pr.CustomerId)
+            .OnDelete(DeleteBehavior.Cascade);
 
-        modelBuilder.Entity<PurchaseInvoiceItem>()
-            .Property(i => i.TotalPrice)
-            .HasColumnType("decimal(18,2)");
+        // PurchaseRecord -> Part — restrict
+        modelBuilder.Entity<PurchaseRecord>()
+            .HasOne(pr => pr.Part)
+            .WithMany()
+            .HasForeignKey(pr => pr.PartId)
+            .OnDelete(DeleteBehavior.Restrict);
 
-        // Sales Invoice -> Customer
+        // PurchaseRecord -> Staff — restrict
+        modelBuilder.Entity<PurchaseRecord>()
+            .HasOne(pr => pr.Staff)
+            .WithMany()
+            .HasForeignKey(pr => pr.StaffId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // SalesInvoice -> Customer — cascade
         modelBuilder.Entity<SalesInvoice>()
             .HasOne(s => s.Customer)
             .WithMany()
             .HasForeignKey(s => s.CustomerId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Cascade);
 
-        // SalesInvoice -> Staff
+        // SalesInvoice -> Staff — restrict
         modelBuilder.Entity<SalesInvoice>()
             .HasOne(s => s.CreatedBy)
             .WithMany()
@@ -104,14 +126,14 @@ public class AppDbContext : DbContext
             .Property(s => s.TotalAmount)
             .HasColumnType("decimal(18,2)");
 
-        // SalesInvoiceItem -> SalesInvoice
+        // SalesInvoiceItem -> SalesInvoice — cascade
         modelBuilder.Entity<SalesInvoiceItem>()
             .HasOne(i => i.SalesInvoice)
             .WithMany(s => s.Items)
             .HasForeignKey(i => i.SalesInvoiceId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // SalesInvoiceItem -> Part
+        // SalesInvoiceItem -> Part — restrict
         modelBuilder.Entity<SalesInvoiceItem>()
             .HasOne(i => i.Part)
             .WithMany()
@@ -127,5 +149,46 @@ public class AppDbContext : DbContext
             .Property(i => i.TotalPrice)
             .HasColumnType("decimal(18,2)");
 
+        // PurchaseInvoice -> Vendor — restrict
+        modelBuilder.Entity<PurchaseInvoice>()
+            .HasOne(p => p.Vendor)
+            .WithMany()
+            .HasForeignKey(p => p.VendorId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // PurchaseInvoice -> Staff — restrict
+        modelBuilder.Entity<PurchaseInvoice>()
+            .HasOne(p => p.CreatedBy)
+            .WithMany()
+            .HasForeignKey(p => p.CreatedByStaffId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Purchase Invoice decimal precision
+        modelBuilder.Entity<PurchaseInvoice>()
+            .Property(p => p.TotalAmount)
+            .HasColumnType("decimal(18, 2)");
+
+        // PurchaseInvoiceItem -> PurchaseInvoice — cascade
+        modelBuilder.Entity<PurchaseInvoiceItem>()
+            .HasOne(i => i.PurchaseInvoice)
+            .WithMany(p => p.Items)
+            .HasForeignKey(i => i.PurchaseInvoiceId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // PurchaseInvoiceItem -> Part — restrict
+        modelBuilder.Entity<PurchaseInvoiceItem>()
+            .HasOne(i => i.Part)
+            .WithMany()
+            .HasForeignKey(i => i.PartId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // PurchaseInvoiceItem decimal precision
+        modelBuilder.Entity<PurchaseInvoiceItem>()
+            .Property(i => i.UnitPrice)
+            .HasColumnType("decimal(18,2)");
+
+        modelBuilder.Entity<PurchaseInvoiceItem>()
+            .Property(i => i.TotalPrice)
+            .HasColumnType("decimal(18,2)");
     }
 }

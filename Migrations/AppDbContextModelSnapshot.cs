@@ -37,6 +37,10 @@ namespace VehoraBackend.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("CustomerId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("text");
@@ -232,7 +236,7 @@ namespace VehoraBackend.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("UnitPrice")
-                        .HasColumnType("decima(18,2)");
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
 
@@ -666,12 +670,13 @@ namespace VehoraBackend.Migrations
                     b.HasOne("VehoraBackend.Models.Part", "Part")
                         .WithMany()
                         .HasForeignKey("PartId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("VehoraBackend.Models.Staff", "Staff")
                         .WithMany()
-                        .HasForeignKey("StaffId");
+                        .HasForeignKey("StaffId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Customer");
 
@@ -691,7 +696,7 @@ namespace VehoraBackend.Migrations
                     b.HasOne("VehoraBackend.Models.Customer", "Customer")
                         .WithMany()
                         .HasForeignKey("CustomerId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("CreatedBy");
@@ -739,11 +744,13 @@ namespace VehoraBackend.Migrations
 
                     b.HasOne("VehoraBackend.Models.ServiceAppointment", "ServiceAppointment")
                         .WithMany()
-                        .HasForeignKey("ServiceAppointmentId");
+                        .HasForeignKey("ServiceAppointmentId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("VehoraBackend.Models.Staff", "Staff")
                         .WithMany()
-                        .HasForeignKey("StaffId");
+                        .HasForeignKey("StaffId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Customer");
 

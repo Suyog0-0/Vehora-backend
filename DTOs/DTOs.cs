@@ -7,7 +7,7 @@ public record LoginResponse(string Token, string Role, string FullName, int Staf
 // Staff
 public record CreateStaffRequest(string FullName, string Email, string Password, string Role, string Phone);
 public record UpdateStaffRequest(string FullName, string Email, string Role, string Phone, bool IsActive);
-public record StaffResponse(int Id, string StaffId, string FullName, string Email, string Role, string Phone, bool IsActive, DateTime CreatedAt);
+public record StaffResponse(int Id, string StaffId, string FullName, string Email, string Role, string Phone, bool IsActive, DateTime CreatedAt, bool IsDefault);
 
 // Parts
 public record CreatePartRequest(string Name, string Category, decimal Price, int StockQuantity, string? Description);

@@ -23,7 +23,7 @@ public class StaffController : ControllerBase
     public async Task<IActionResult> GetAll()
     {
         var staff = await _db.Staff
-            .Select(s => new StaffResponse(s.Id, s.StaffId, s.FullName, s.Email, s.Role, s.Phone, s.IsActive, s.CreatedAt))
+            .Select(s => new StaffResponse(s.Id, s.StaffId, s.FullName, s.Email, s.Role, s.Phone, s.IsActive, s.CreatedAt, s.IsDefault))
             .ToListAsync();
         return Ok(staff);
     }
@@ -33,7 +33,7 @@ public class StaffController : ControllerBase
     {
         var s = await _db.Staff.FindAsync(id);
         if (s == null) return NotFound(new { message = "Staff not found." });
-        return Ok(new StaffResponse(s.Id, s.StaffId, s.FullName, s.Email, s.Role, s.Phone, s.IsActive, s.CreatedAt));
+        return Ok(new StaffResponse(s.Id, s.StaffId, s.FullName, s.Email, s.Role, s.Phone, s.IsActive, s.CreatedAt, s.IsDefault));
     }
 
     [HttpPost]
@@ -42,7 +42,6 @@ public class StaffController : ControllerBase
         if (await _db.Staff.AnyAsync(s => s.Email == request.Email))
             return BadRequest(new { message = "Email already in use." });
 
-        // Generate StaffId based on role
         var prefix = request.Role == "Admin" ? "ADMIN" : "STAFF";
         var count = await _db.Staff.CountAsync(s => s.Role == request.Role);
         var staffId = $"{prefix}-{(count + 1):D6}";
@@ -62,7 +61,7 @@ public class StaffController : ControllerBase
         await _db.SaveChangesAsync();
 
         return CreatedAtAction(nameof(GetById), new { id = staff.Id },
-            new StaffResponse(staff.Id, staff.StaffId, staff.FullName, staff.Email, staff.Role, staff.Phone, staff.IsActive, staff.CreatedAt));
+            new StaffResponse(staff.Id, staff.StaffId, staff.FullName, staff.Email, staff.Role, staff.Phone, staff.IsActive, staff.CreatedAt, staff.IsDefault));
     }
 
     [HttpPut("{id}")]
@@ -71,7 +70,6 @@ public class StaffController : ControllerBase
         var staff = await _db.Staff.FindAsync(id);
         if (staff == null) return NotFound(new { message = "Staff not found." });
 
-        // Block editing default records
         if (staff.IsDefault)
             return BadRequest(new { message = "Default staff accounts cannot be edited." });
 
@@ -82,7 +80,7 @@ public class StaffController : ControllerBase
         staff.IsActive = request.IsActive;
 
         await _db.SaveChangesAsync();
-        return Ok(new StaffResponse(staff.Id, staff.StaffId, staff.FullName, staff.Email, staff.Role, staff.Phone, staff.IsActive, staff.CreatedAt));
+        return Ok(new StaffResponse(staff.Id, staff.StaffId, staff.FullName, staff.Email, staff.Role, staff.Phone, staff.IsActive, staff.CreatedAt, staff.IsDefault));
     }
 
     [HttpDelete("{id}")]
@@ -91,7 +89,6 @@ public class StaffController : ControllerBase
         var staff = await _db.Staff.FindAsync(id);
         if (staff == null) return NotFound(new { message = "Staff not found." });
 
-        // Block deleting default records
         if (staff.IsDefault)
             return BadRequest(new { message = "Default staff accounts cannot be deleted." });
 

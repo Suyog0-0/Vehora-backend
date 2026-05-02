@@ -28,7 +28,7 @@ public class CustomersController : ControllerBase
             .Select(c => new CustomerResponse(
                 c.Id, c.CustomerId, c.FullName, c.Phone, c.Email, c.Address,
                 c.VehicleNumber, c.VehicleMake, c.VehicleModel, c.VehicleYear,
-                c.RegisteredBy!.FullName, c.CreatedAt))
+                c.RegisteredBy!.FullName, c.CreatedAt, c.IsDefault))
             .ToListAsync();
         return Ok(customers);
     }
@@ -43,7 +43,7 @@ public class CustomersController : ControllerBase
         return Ok(new CustomerResponse(
             c.Id, c.CustomerId, c.FullName, c.Phone, c.Email, c.Address,
             c.VehicleNumber, c.VehicleMake, c.VehicleModel, c.VehicleYear,
-            c.RegisteredBy!.FullName, c.CreatedAt));
+            c.RegisteredBy!.FullName, c.CreatedAt, c.IsDefault));
     }
 
     [HttpPost]
@@ -59,7 +59,7 @@ public class CustomersController : ControllerBase
         if (await _db.Customers.AnyAsync(c => c.Email == request.Email))
             return BadRequest(new { message = "A customer with this email already exists." });
 
-        // Generate a simple unique customer ID like VHR-000001
+        // Generate customer ID — always starts after existing count
         var count = await _db.Customers.CountAsync();
         var customerId = $"VHR-{(count + 1):D6}";
 
@@ -76,6 +76,7 @@ public class CustomersController : ControllerBase
             VehicleYear = request.VehicleYear,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
             RegisteredByStaffId = staffId,
+            IsDefault = false,
         };
 
         _db.Customers.Add(customer);
@@ -86,7 +87,7 @@ public class CustomersController : ControllerBase
             new CustomerResponse(
                 customer.Id, customer.CustomerId, customer.FullName, customer.Phone, customer.Email, customer.Address,
                 customer.VehicleNumber, customer.VehicleMake, customer.VehicleModel, customer.VehicleYear,
-                customer.RegisteredBy!.FullName, customer.CreatedAt));
+                customer.RegisteredBy!.FullName, customer.CreatedAt, customer.IsDefault));
     }
 
     [HttpPut("{id}")]
@@ -96,6 +97,10 @@ public class CustomersController : ControllerBase
             .Include(c => c.RegisteredBy)
             .FirstOrDefaultAsync(c => c.Id == id);
         if (customer == null) return NotFound(new { message = "Customer not found." });
+
+        // Block editing default customer
+        if (customer.IsDefault)
+            return BadRequest(new { message = "The default customer account cannot be edited." });
 
         customer.FullName = request.FullName;
         customer.Phone = request.Phone;
@@ -113,7 +118,7 @@ public class CustomersController : ControllerBase
         return Ok(new CustomerResponse(
             customer.Id, customer.CustomerId, customer.FullName, customer.Phone, customer.Email, customer.Address,
             customer.VehicleNumber, customer.VehicleMake, customer.VehicleModel, customer.VehicleYear,
-            customer.RegisteredBy!.FullName, customer.CreatedAt));
+            customer.RegisteredBy!.FullName, customer.CreatedAt, customer.IsDefault));
     }
 
     [HttpDelete("{id}")]
@@ -122,6 +127,10 @@ public class CustomersController : ControllerBase
     {
         var customer = await _db.Customers.FindAsync(id);
         if (customer == null) return NotFound(new { message = "Customer not found." });
+
+        // Block deleting default customer
+        if (customer.IsDefault)
+            return BadRequest(new { message = "The default customer account cannot be deleted." });
 
         _db.Customers.Remove(customer);
         await _db.SaveChangesAsync();
@@ -152,7 +161,7 @@ public class CustomersController : ControllerBase
             .Select(c => new CustomerResponse(
                 c.Id, c.CustomerId, c.FullName, c.Phone, c.Email, c.Address,
                 c.VehicleNumber, c.VehicleMake, c.VehicleModel, c.VehicleYear,
-                c.RegisteredBy!.FullName, c.CreatedAt))
+                c.RegisteredBy!.FullName, c.CreatedAt, c.IsDefault))
             .ToListAsync();
 
         return Ok(result);

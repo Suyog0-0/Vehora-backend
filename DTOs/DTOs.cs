@@ -7,7 +7,7 @@ public record LoginResponse(string Token, string Role, string FullName, int Staf
 // Staff
 public record CreateStaffRequest(string FullName, string Email, string Password, string Role, string Phone);
 public record UpdateStaffRequest(string FullName, string Email, string Role, string Phone, bool IsActive);
-public record StaffResponse(int Id, string FullName, string Email, string Role, string Phone, bool IsActive, DateTime CreatedAt);
+public record StaffResponse(int Id, string StaffId, string FullName, string Email, string Role, string Phone, bool IsActive, DateTime CreatedAt);
 
 // Parts
 public record CreatePartRequest(string Name, string Category, decimal Price, int StockQuantity, string? Description);
@@ -22,13 +22,9 @@ public record VendorResponse(int Id, string Name, string ContactPerson, string P
 // Customers
 public record CreateCustomerRequest(string FullName, string Phone, string Email, string Password, string Address, string VehicleNumber, string VehicleMake, string VehicleModel, int VehicleYear);
 public record UpdateCustomerRequest(string FullName, string Phone, string Email, string Address, string VehicleNumber, string VehicleMake, string VehicleModel, int VehicleYear, string? NewPassword);
-public record CustomerResponse(int Id, string CustomerId, string FullName, string Phone, string Email, string Address, string VehicleNumber, string VehicleMake, string VehicleModel, int VehicleYear, string RegisteredBy, DateTime CreatedAt);
-
-
-
+public record CustomerResponse(int Id, string CustomerId, string FullName, string Phone, string Email, string Address, string VehicleNumber, string VehicleMake, string VehicleModel, int VehicleYear, string RegisteredBy, DateTime CreatedAt, bool IsDefault);
 
 // Financial Reports
-
 public record FinancialReportResponse(
     string Period,
     decimal TotalRevenue,
@@ -38,38 +34,10 @@ public record FinancialReportResponse(
     int TotalPurchaseInvoices
 );
 
-
 // Customer Reports
-public record TopSpenderResponse(
-    int CustomerId,
-    string FullName,
-    string Phone,
-    string Email,
-    decimal TotalSpent,
-    int TotalInvoices
-);
-
-
-public record RegularCustomerResponse(
-    int CustomerId,
-    string FullName,
-    string Phone,
-    string Email,
-    int PurchaseCount,
-    DateTime LastPurchaseDate
-);
-
-
-public record OverdueCreditResponse(
-    int CustomerId,
-    string FullName,
-    string Phone,
-    string Email,
-    decimal OutstandingAmount,
-    int OldestOverdueDays
-);
-
-
+public record TopSpenderResponse(int CustomerId, string FullName, string Phone, string Email, decimal TotalSpent, int TotalInvoices);
+public record RegularCustomerResponse(int CustomerId, string FullName, string Phone, string Email, int PurchaseCount, DateTime LastPurchaseDate);
+public record OverdueCreditResponse(int CustomerId, string FullName, string Phone, string Email, decimal OutstandingAmount, int OldestOverdueDays);
 
 // Service Appointments
 public record CreateServiceAppointmentRequest(DateTime ScheduledDate, string ServiceType, string VehicleDetails, string? Notes);
@@ -95,87 +63,17 @@ public record CustomerHistoryResponse(List<CustomerServiceHistoryItem> ServiceHi
 public record ApiResponse<T>(bool Success, string Message, T Data, DateTime Timestamp);
 
 // Purchase Invoices
-public record CreatePurchaseInvoiceRequest(
-    int VendorId,
-    DateTime InvoiceDate,
-    string? Notes,
-    List<CreatePurchaseInvoiceItemRequest> Items
-);
-
-public record CreatePurchaseInvoiceItemRequest(
-    int PartId,
-    int Quantity,
-    decimal UnitPrice
-);
-
-public record PurchaseInvoiceItemResponse(
-    int Id,
-    int PartId,
-    string PartName,
-    string PartCategory,
-    int Quantity,
-    decimal UnitPrice,
-    decimal TotalPrice
-);
-
-public record PurchaseInvoiceResponse(
-    int Id,
-    int VendorId,
-    string VendorName,
-    string CreatedByName,
-    DateTime InvoiceDate,
-    decimal TotalAmount,
-    string? Notes,
-    DateTime CreatedAt,
-    List<PurchaseInvoiceItemResponse> Items
-);
+public record CreatePurchaseInvoiceRequest(int VendorId, DateTime InvoiceDate, string? Notes, List<CreatePurchaseInvoiceItemRequest> Items);
+public record CreatePurchaseInvoiceItemRequest(int PartId, int Quantity, decimal UnitPrice);
+public record PurchaseInvoiceItemResponse(int Id, int PartId, string PartName, string PartCategory, int Quantity, decimal UnitPrice, decimal TotalPrice);
+public record PurchaseInvoiceResponse(int Id, int VendorId, string VendorName, string CreatedByName, DateTime InvoiceDate, decimal TotalAmount, string? Notes, DateTime CreatedAt, List<PurchaseInvoiceItemResponse> Items);
 
 // Sales Invoices
-public record CreateSalesInvoiceRequest(
-    int CustomerId,
-    bool IsPaid,
-    string? Notes,
-    List<CreateSalesInvoiceItemRequest> Items
-);
-
-public record CreateSalesInvoiceItemRequest(
-    int PartId,
-    int Quantity,
-    decimal UnitPrice
-);
-
-public record SalesInvoiceItemResponse(
-    int Id,
-    int PartId,
-    string PartName,
-    string PartCategory,
-    int Quantity,
-    decimal UnitPrice,
-    decimal TotalPrice
-);
-
-public record SalesInvoiceResponse(
-    int Id,
-    int CustomerId,
-    string CustomerName,
-    string CustomerPhone,
-    string VehicleNumber,
-    string CreatedByName,
-    DateTime InvoiceDate,
-    decimal SubTotal,
-    decimal DiscountAmount,
-    decimal TotalAmount,
-    bool IsPaid,
-    string? Notes,
-    DateTime CreatedAt,
-    List<SalesInvoiceItemResponse> Items
-);
-
-
+public record CreateSalesInvoiceRequest(int CustomerId, bool IsPaid, string? Notes, List<CreateSalesInvoiceItemRequest> Items);
+public record CreateSalesInvoiceItemRequest(int PartId, int Quantity, decimal UnitPrice);
+public record SalesInvoiceItemResponse(int Id, int PartId, string PartName, string PartCategory, int Quantity, decimal UnitPrice, decimal TotalPrice);
+public record SalesInvoiceResponse(int Id, int CustomerId, string CustomerName, string CustomerPhone, string VehicleNumber, string CreatedByName, DateTime InvoiceDate, decimal SubTotal, decimal DiscountAmount, decimal TotalAmount, bool IsPaid, string? Notes, DateTime CreatedAt, List<SalesInvoiceItemResponse> Items);
 
 // Profile
 public record ProfileResponse(int Id, string FullName, string Email, string Phone, string Role, bool IsActive, DateTime CreatedAt);
 public record UpdateProfileRequest(string FullName, string Email, string Phone, string? CurrentPassword, string? NewPassword);
-
-
-

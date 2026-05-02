@@ -84,6 +84,9 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
+
+
+
 // Seed data
 using (var scope = app.Services.CreateScope())
 {
@@ -94,11 +97,13 @@ using (var scope = app.Services.CreateScope())
     {
         db.Staff.Add(new VehoraBackend.Models.Staff
         {
+            StaffId = "ADMIN-000001",
             FullName = "Admin",
             Email = "admin@vehora.com",
             PasswordHash = BCrypt.Net.BCrypt.HashPassword("qwe123"),
             Role = "Admin",
             Phone = "0000000000",
+            IsDefault = true,
         });
     }
 
@@ -106,11 +111,13 @@ using (var scope = app.Services.CreateScope())
     {
         db.Staff.Add(new VehoraBackend.Models.Staff
         {
+            StaffId = "STAFF-000001",
             FullName = "Default Staff",
             Email = "staff@gmail.com",
             PasswordHash = BCrypt.Net.BCrypt.HashPassword("qwe123"),
             Role = "Staff",
             Phone = "1111111111",
+            IsDefault = true,
         });
     }
 
@@ -121,6 +128,7 @@ using (var scope = app.Services.CreateScope())
         var adminId = db.Staff.First(s => s.Email == "admin@vehora.com").Id;
         db.Customers.Add(new VehoraBackend.Models.Customer
         {
+            CustomerId = "VHR-000001",
             FullName = "Default Customer",
             Email = "customer@gmail.com",
             PasswordHash = BCrypt.Net.BCrypt.HashPassword("qwe123"),
@@ -131,10 +139,12 @@ using (var scope = app.Services.CreateScope())
             VehicleModel = "Hilux",
             VehicleYear = 2020,
             RegisteredByStaffId = adminId,
+            IsDefault = true,
         });
         db.SaveChanges();
     }
 }
+
 
 app.UseCors("AllowFrontend");
 

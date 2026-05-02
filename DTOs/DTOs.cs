@@ -20,9 +20,10 @@ public record UpdateVendorRequest(string Name, string ContactPerson, string Phon
 public record VendorResponse(int Id, string Name, string ContactPerson, string Phone, string Email, string Address, DateTime CreatedAt);
 
 // Customers
-public record CreateCustomerRequest(string FullName, string Phone, string Email, string Address, string VehicleNumber, string VehicleMake, string VehicleModel, int VehicleYear);
-public record UpdateCustomerRequest(string FullName, string Phone, string Email, string Address, string VehicleNumber, string VehicleMake, string VehicleModel, int VehicleYear);
-public record CustomerResponse(int Id, string FullName, string Phone, string Email, string Address, string VehicleNumber, string VehicleMake, string VehicleModel, int VehicleYear, string RegisteredBy, DateTime CreatedAt);
+public record CreateCustomerRequest(string FullName, string Phone, string Email, string Password, string Address, string VehicleNumber, string VehicleMake, string VehicleModel, int VehicleYear);
+public record UpdateCustomerRequest(string FullName, string Phone, string Email, string Address, string VehicleNumber, string VehicleMake, string VehicleModel, int VehicleYear, string? NewPassword);
+public record CustomerResponse(int Id, string CustomerId, string FullName, string Phone, string Email, string Address, string VehicleNumber, string VehicleMake, string VehicleModel, int VehicleYear, string RegisteredBy, DateTime CreatedAt);
+
 
 
 

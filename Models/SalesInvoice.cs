@@ -15,5 +15,9 @@ public class SalesInvoice
     public string? Notes { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
+    public bool EmailSent { get; set; } = false;
+    public DateTime? EmailSentAt { get; set; }
+    public string? EmailSentTo { get; set; }
+
     public List<SalesInvoiceItem> Items { get; set; } = new();
 }

@@ -15,7 +15,11 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // JWT
 builder.Services.AddScoped<JwtService>();
 
+// Email Service
 builder.Services.AddScoped<EmailService>();
+
+// Overdue Reminder Background Service
+builder.Services.AddHostedService<OverdueReminderService>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -86,9 +90,6 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
-
-
-
 // Seed data
 using (var scope = app.Services.CreateScope())
 {
@@ -146,7 +147,6 @@ using (var scope = app.Services.CreateScope())
         db.SaveChanges();
     }
 }
-
 
 app.UseCors("AllowFrontend");
 

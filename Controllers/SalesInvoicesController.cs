@@ -22,6 +22,7 @@ public class SalesInvoicesController : ControllerBase
         _db = db;
         _email = email;
     }
+
     private static SalesInvoiceResponse ToResponse(SalesInvoice invoice) =>
         new(
             invoice.Id,
@@ -51,7 +52,6 @@ public class SalesInvoicesController : ControllerBase
             )).ToList()
         );
 
- 
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
@@ -137,7 +137,7 @@ public class SalesInvoicesController : ControllerBase
         {
             CustomerId = request.CustomerId,
             CreatedByStaffId = staffId,
-            InvoiceDate = DateTime.UtcNow,
+            InvoiceDate = request.InvoiceDate,
             SubTotal = subTotal,
             DiscountAmount = discountAmount,
             TotalAmount = totalAmount,
@@ -149,12 +149,14 @@ public class SalesInvoicesController : ControllerBase
         _db.SalesInvoices.Add(invoice);
         await _db.SaveChangesAsync();
 
+        // Reload navigation properties for response + email
         await _db.Entry(invoice).Reference(i => i.Customer).LoadAsync();
         await _db.Entry(invoice).Reference(i => i.CreatedBy).LoadAsync();
         await _db.Entry(invoice).Collection(i => i.Items).Query().Include(i => i.Part).LoadAsync();
 
         var response = ToResponse(invoice);
 
+        // Feature 11: auto-send email (fire-and-forget style — don't fail the request if email fails)
         if (!string.IsNullOrWhiteSpace(customer.Email))
         {
             _ = TrySendEmailAndMarkAsync(invoice.Id, response, customer.Email);
@@ -188,6 +190,7 @@ public class SalesInvoicesController : ControllerBase
         if (invoice == null)
             return NotFound(new { message = "Invoice not found." });
 
+        // Resolve destination email — use override if supplied, else customer's email
         var toEmail = !string.IsNullOrWhiteSpace(request?.ToEmail)
             ? request.ToEmail
             : invoice.Customer?.Email;
@@ -235,7 +238,6 @@ public class SalesInvoicesController : ControllerBase
         }
         catch
         {
-           
         }
     }
 }

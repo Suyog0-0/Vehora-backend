@@ -15,6 +15,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // JWT
 builder.Services.AddScoped<JwtService>();
 
+builder.Services.AddScoped<EmailService>();
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {

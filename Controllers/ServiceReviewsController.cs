@@ -29,21 +29,28 @@ public class ServiceReviewsController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetMyReviews()
     {
-        var customerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (customerIdClaim == null) 
-            return Unauthorized(new ApiResponse<string>(false, "Customer ID not found", string.Empty, DateTime.UtcNow));
+        try
+        {
+            var customerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (customerIdClaim == null) 
+                return Unauthorized(new ApiResponse<string>(false, "Customer ID not found", string.Empty, DateTime.UtcNow));
 
-        var customerId = int.Parse(customerIdClaim);
+            var customerId = int.Parse(customerIdClaim);
 
-        var reviews = await _db.ServiceReviews
-            .Where(r => r.CustomerId == customerId)
-            .OrderByDescending(r => r.CreatedAt)
-            .Select(r => new ServiceReviewResponse(
-                r.Id, r.Rating, r.Title, r.ReviewText, r.WouldRecommend,
-                r.ServiceType, r.IsApproved, r.CreatedAt, r.UpdatedAt))
-            .ToListAsync();
+            var reviews = await _db.ServiceReviews
+                .Where(r => r.CustomerId == customerId)
+                .OrderByDescending(r => r.CreatedAt)
+                .Select(r => new ServiceReviewResponse(
+                    r.Id, r.Rating, r.Title, r.ReviewText, r.WouldRecommend,
+                    r.ServiceType, r.IsApproved, r.CreatedAt, r.UpdatedAt))
+                .ToListAsync();
 
-        return Ok(new ApiResponse<List<ServiceReviewResponse>>(true, "Reviews retrieved successfully", reviews, DateTime.UtcNow));
+            return Ok(new ApiResponse<List<ServiceReviewResponse>>(true, "Reviews retrieved successfully", reviews, DateTime.UtcNow));
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new ApiResponse<string>(false, "An error occurred while retrieving reviews", string.Empty, DateTime.UtcNow));
+        }
     }
 
     /// <summary>
@@ -52,23 +59,30 @@ public class ServiceReviewsController : ControllerBase
     [HttpGet("{id}")]
     public async Task<IActionResult> GetReviewById(int id)
     {
-        var customerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (customerIdClaim == null) 
-            return Unauthorized(new ApiResponse<string>(false, "Customer ID not found", string.Empty, DateTime.UtcNow));
+        try
+        {
+            var customerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (customerIdClaim == null) 
+                return Unauthorized(new ApiResponse<string>(false, "Customer ID not found", string.Empty, DateTime.UtcNow));
 
-        var customerId = int.Parse(customerIdClaim);
+            var customerId = int.Parse(customerIdClaim);
 
-        var review = await _db.ServiceReviews
-            .FirstOrDefaultAsync(r => r.Id == id && r.CustomerId == customerId);
+            var review = await _db.ServiceReviews
+                .FirstOrDefaultAsync(r => r.Id == id && r.CustomerId == customerId);
 
-        if (review == null)
-            return NotFound(new ApiResponse<string>(false, "Review not found", string.Empty, DateTime.UtcNow));
+            if (review == null)
+                return NotFound(new ApiResponse<string>(false, "Review not found", string.Empty, DateTime.UtcNow));
 
-        return Ok(new ApiResponse<ServiceReviewResponse>(true, "Review retrieved successfully",
-            new ServiceReviewResponse(
-                review.Id, review.Rating, review.Title, review.ReviewText,
-                review.WouldRecommend, review.ServiceType, review.IsApproved,
-                review.CreatedAt, review.UpdatedAt), DateTime.UtcNow));
+            return Ok(new ApiResponse<ServiceReviewResponse>(true, "Review retrieved successfully",
+                new ServiceReviewResponse(
+                    review.Id, review.Rating, review.Title, review.ReviewText,
+                    review.WouldRecommend, review.ServiceType, review.IsApproved,
+                    review.CreatedAt, review.UpdatedAt), DateTime.UtcNow));
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new ApiResponse<string>(false, "An error occurred while retrieving review", string.Empty, DateTime.UtcNow));
+        }
     }
 
     /// <summary>
@@ -77,37 +91,54 @@ public class ServiceReviewsController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> CreateReview([FromBody] CreateServiceReviewRequest request)
     {
-        var customerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (customerIdClaim == null) 
-            return Unauthorized(new ApiResponse<string>(false, "Customer ID not found", string.Empty, DateTime.UtcNow));
-
-        var customerId = int.Parse(customerIdClaim);
-
-        // Validate rating range
-        if (request.Rating < 1 || request.Rating > 5)
-            return BadRequest(new ApiResponse<string>(false, "Rating must be between 1 and 5", string.Empty, DateTime.UtcNow));
-
-        var review = new ServiceReview
+        try
         {
-            CustomerId = customerId,
-            Rating = request.Rating,
-            Title = request.Title,
-            ReviewText = request.ReviewText,
-            WouldRecommend = request.WouldRecommend,
-            ServiceType = request.ServiceType,
-            IsApproved = false // Reviews require admin approval before being visible
-        };
+            var customerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (customerIdClaim == null) 
+                return Unauthorized(new ApiResponse<string>(false, "Customer ID not found", string.Empty, DateTime.UtcNow));
 
-        _db.ServiceReviews.Add(review);
-        await _db.SaveChangesAsync();
+            var customerId = int.Parse(customerIdClaim);
 
-        var response = new ServiceReviewResponse(
-            review.Id, review.Rating, review.Title, review.ReviewText,
-            review.WouldRecommend, review.ServiceType, review.IsApproved,
-            review.CreatedAt, review.UpdatedAt);
+            // Validate request data
+            if (request == null)
+                return BadRequest(new ApiResponse<string>(false, "Request data is required", string.Empty, DateTime.UtcNow));
 
-        return CreatedAtAction(nameof(GetReviewById), new { id = review.Id },
-            new ApiResponse<ServiceReviewResponse>(true, "Review created successfully and submitted for approval", response, DateTime.UtcNow));
+            if (string.IsNullOrWhiteSpace(request.Title))
+                return BadRequest(new ApiResponse<string>(false, "Review title is required", string.Empty, DateTime.UtcNow));
+
+            if (string.IsNullOrWhiteSpace(request.ReviewText))
+                return BadRequest(new ApiResponse<string>(false, "Review text is required", string.Empty, DateTime.UtcNow));
+
+            // Validate rating range
+            if (request.Rating < 1 || request.Rating > 5)
+                return BadRequest(new ApiResponse<string>(false, "Rating must be between 1 and 5", string.Empty, DateTime.UtcNow));
+
+            var review = new ServiceReview
+            {
+                CustomerId = customerId,
+                Rating = request.Rating,
+                Title = request.Title,
+                ReviewText = request.ReviewText,
+                WouldRecommend = request.WouldRecommend,
+                ServiceType = request.ServiceType,
+                IsApproved = false // Reviews require admin approval before being visible
+            };
+
+            _db.ServiceReviews.Add(review);
+            await _db.SaveChangesAsync();
+
+            var response = new ServiceReviewResponse(
+                review.Id, review.Rating, review.Title, review.ReviewText,
+                review.WouldRecommend, review.ServiceType, review.IsApproved,
+                review.CreatedAt, review.UpdatedAt);
+
+            return CreatedAtAction(nameof(GetReviewById), new { id = review.Id },
+                new ApiResponse<ServiceReviewResponse>(true, "Review created successfully and submitted for approval", response, DateTime.UtcNow));
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new ApiResponse<string>(false, "An error occurred while creating review", string.Empty, DateTime.UtcNow));
+        }
     }
 
     /// <summary>

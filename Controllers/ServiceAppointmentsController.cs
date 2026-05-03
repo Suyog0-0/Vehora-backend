@@ -29,21 +29,28 @@ public class ServiceAppointmentsController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetMyAppointments()
     {
-        var customerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (customerIdClaim == null) 
-            return Unauthorized(new ApiResponse<string>(false, "Customer ID not found", string.Empty, DateTime.UtcNow));
+        try
+        {
+            var customerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (customerIdClaim == null) 
+                return Unauthorized(new ApiResponse<string>(false, "Customer ID not found", string.Empty, DateTime.UtcNow));
 
-        var customerId = int.Parse(customerIdClaim);
+            var customerId = int.Parse(customerIdClaim);
 
-        var appointments = await _db.ServiceAppointments
-            .Where(a => a.CustomerId == customerId)
-            .OrderByDescending(a => a.ScheduledDate)
-            .Select(a => new ServiceAppointmentResponse(
-                a.Id, a.ScheduledDate, a.ServiceType, a.VehicleDetails,
-                a.Status, a.Notes, a.CreatedAt, a.UpdatedAt))
-            .ToListAsync();
+            var appointments = await _db.ServiceAppointments
+                .Where(a => a.CustomerId == customerId)
+                .OrderByDescending(a => a.ScheduledDate)
+                .Select(a => new ServiceAppointmentResponse(
+                    a.Id, a.ScheduledDate, a.ServiceType, a.VehicleDetails,
+                    a.Status, a.Notes, a.CreatedAt, a.UpdatedAt))
+                .ToListAsync();
 
-        return Ok(new ApiResponse<List<ServiceAppointmentResponse>>(true, "Appointments retrieved successfully", appointments, DateTime.UtcNow));
+            return Ok(new ApiResponse<List<ServiceAppointmentResponse>>(true, "Appointments retrieved successfully", appointments, DateTime.UtcNow));
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new ApiResponse<string>(false, "An error occurred while retrieving appointments", string.Empty, DateTime.UtcNow));
+        }
     }
 
     /// <summary>
@@ -52,23 +59,30 @@ public class ServiceAppointmentsController : ControllerBase
     [HttpGet("{id}")]
     public async Task<IActionResult> GetAppointmentById(int id)
     {
-        var customerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (customerIdClaim == null) 
-            return Unauthorized(new ApiResponse<string>(false, "Customer ID not found", string.Empty, DateTime.UtcNow));
+        try
+        {
+            var customerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (customerIdClaim == null) 
+                return Unauthorized(new ApiResponse<string>(false, "Customer ID not found", string.Empty, DateTime.UtcNow));
 
-        var customerId = int.Parse(customerIdClaim);
+            var customerId = int.Parse(customerIdClaim);
 
-        var appointment = await _db.ServiceAppointments
-            .FirstOrDefaultAsync(a => a.Id == id && a.CustomerId == customerId);
+            var appointment = await _db.ServiceAppointments
+                .FirstOrDefaultAsync(a => a.Id == id && a.CustomerId == customerId);
 
-        if (appointment == null)
-            return NotFound(new ApiResponse<string>(false, "Appointment not found", string.Empty, DateTime.UtcNow));
+            if (appointment == null)
+                return NotFound(new ApiResponse<string>(false, "Appointment not found", string.Empty, DateTime.UtcNow));
 
-        return Ok(new ApiResponse<ServiceAppointmentResponse>(true, "Appointment retrieved successfully",
-            new ServiceAppointmentResponse(
-                appointment.Id, appointment.ScheduledDate, appointment.ServiceType,
-                appointment.VehicleDetails, appointment.Status, appointment.Notes,
-                appointment.CreatedAt, appointment.UpdatedAt), DateTime.UtcNow));
+            return Ok(new ApiResponse<ServiceAppointmentResponse>(true, "Appointment retrieved successfully",
+                new ServiceAppointmentResponse(
+                    appointment.Id, appointment.ScheduledDate, appointment.ServiceType,
+                    appointment.VehicleDetails, appointment.Status, appointment.Notes,
+                    appointment.CreatedAt, appointment.UpdatedAt), DateTime.UtcNow));
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new ApiResponse<string>(false, "An error occurred while retrieving appointment", string.Empty, DateTime.UtcNow));
+        }
     }
 
     /// <summary>
@@ -77,36 +91,53 @@ public class ServiceAppointmentsController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> CreateAppointment([FromBody] CreateServiceAppointmentRequest request)
     {
-        var customerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (customerIdClaim == null) 
-            return Unauthorized(new ApiResponse<string>(false, "Customer ID not found", string.Empty, DateTime.UtcNow));
-
-        var customerId = int.Parse(customerIdClaim);
-
-        // Validate that the scheduled date is in the future
-        if (request.ScheduledDate <= DateTime.UtcNow)
-            return BadRequest(new ApiResponse<string>(false, "Scheduled date must be in the future", string.Empty, DateTime.UtcNow));
-
-        var appointment = new ServiceAppointment
+        try
         {
-            CustomerId = customerId,
-            ScheduledDate = request.ScheduledDate,
-            ServiceType = request.ServiceType,
-            VehicleDetails = request.VehicleDetails,
-            Notes = request.Notes,
-            Status = "Scheduled"
-        };
+            var customerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (customerIdClaim == null) 
+                return Unauthorized(new ApiResponse<string>(false, "Customer ID not found", string.Empty, DateTime.UtcNow));
 
-        _db.ServiceAppointments.Add(appointment);
-        await _db.SaveChangesAsync();
+            var customerId = int.Parse(customerIdClaim);
 
-        var response = new ServiceAppointmentResponse(
-            appointment.Id, appointment.ScheduledDate, appointment.ServiceType,
-            appointment.VehicleDetails, appointment.Status, appointment.Notes,
-            appointment.CreatedAt, appointment.UpdatedAt);
+            // Validate request data
+            if (request == null)
+                return BadRequest(new ApiResponse<string>(false, "Request data is required", string.Empty, DateTime.UtcNow));
 
-        return CreatedAtAction(nameof(GetAppointmentById), new { id = appointment.Id },
-            new ApiResponse<ServiceAppointmentResponse>(true, "Appointment created successfully", response, DateTime.UtcNow));
+            if (string.IsNullOrWhiteSpace(request.ServiceType))
+                return BadRequest(new ApiResponse<string>(false, "Service type is required", string.Empty, DateTime.UtcNow));
+
+            if (string.IsNullOrWhiteSpace(request.VehicleDetails))
+                return BadRequest(new ApiResponse<string>(false, "Vehicle details are required", string.Empty, DateTime.UtcNow));
+
+            // Validate that the scheduled date is in the future
+            if (request.ScheduledDate <= DateTime.UtcNow)
+                return BadRequest(new ApiResponse<string>(false, "Scheduled date must be in the future", string.Empty, DateTime.UtcNow));
+
+            var appointment = new ServiceAppointment
+            {
+                CustomerId = customerId,
+                ScheduledDate = request.ScheduledDate,
+                ServiceType = request.ServiceType,
+                VehicleDetails = request.VehicleDetails,
+                Notes = request.Notes,
+                Status = "Scheduled"
+            };
+
+            _db.ServiceAppointments.Add(appointment);
+            await _db.SaveChangesAsync();
+
+            var response = new ServiceAppointmentResponse(
+                appointment.Id, appointment.ScheduledDate, appointment.ServiceType,
+                appointment.VehicleDetails, appointment.Status, appointment.Notes,
+                appointment.CreatedAt, appointment.UpdatedAt);
+
+            return CreatedAtAction(nameof(GetAppointmentById), new { id = appointment.Id },
+                new ApiResponse<ServiceAppointmentResponse>(true, "Appointment created successfully", response, DateTime.UtcNow));
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new ApiResponse<string>(false, "An error occurred while creating appointment", string.Empty, DateTime.UtcNow));
+        }
     }
 
     /// <summary>

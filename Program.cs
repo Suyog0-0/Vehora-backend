@@ -146,6 +146,21 @@ using (var scope = app.Services.CreateScope())
         });
         db.SaveChanges();
     }
+
+    if (!db.Vendors.Any(v => v.Email == "default@vendor.com"))
+    {
+        db.Vendors.Add(new VehoraBackend.Models.Vendor
+        {
+            VendorId = "VND-000001",
+            Name = "Default Vendor",
+            ContactPerson = "Default Contact",
+            Phone = "3333333333",
+            Email = "default@vendor.com",
+            Address = "Kathmandu, Nepal",
+            IsDefault = true,
+        });
+        db.SaveChanges();
+    }
 }
 
 app.UseCors("AllowFrontend");
@@ -153,7 +168,7 @@ app.UseCors("AllowFrontend");
 app.UseSwagger();
 app.UseSwaggerUI(c =>
 {
-    c.SwaggerEndpoint("/swagger/v1/swagger.json", "Vehora API v1");
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "Vehora API");
     c.RoutePrefix = "swagger";
     c.DisplayRequestDuration();
     c.DefaultModelsExpandDepth(-1);

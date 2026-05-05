@@ -17,7 +17,7 @@ public record PartResponse(int Id, string Name, string Category, decimal Price, 
 // Vendors
 public record CreateVendorRequest(string Name, string ContactPerson, string Phone, string Email, string Address);
 public record UpdateVendorRequest(string Name, string ContactPerson, string Phone, string Email, string Address);
-public record VendorResponse(int Id, string Name, string ContactPerson, string Phone, string Email, string Address, DateTime CreatedAt);
+public record VendorResponse(int Id, string VendorId, string Name, string ContactPerson, string Phone, string Email, string Address, DateTime CreatedAt, bool IsDefault);
 
 // Customers
 public record CreateCustomerRequest(string FullName, string Phone, string Email, string Password, string Address, string VehicleNumber, string VehicleMake, string VehicleModel, int VehicleYear);

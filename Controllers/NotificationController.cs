@@ -48,7 +48,7 @@ public class NotificationController : ControllerBase
 
             return Ok(new ApiResponse<object>(true, "Low stock notifications retrieved successfully", lowStockParts, DateTime.UtcNow));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return StatusCode(500, new ApiResponse<string>(false, "An error occurred while retrieving low stock notifications", string.Empty, DateTime.UtcNow));
         }
@@ -67,7 +67,7 @@ public class NotificationController : ControllerBase
 
             return Ok(new ApiResponse<int>(true, "Low stock count retrieved successfully", lowStockCount, DateTime.UtcNow));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return StatusCode(500, new ApiResponse<int>(false, "An error occurred while retrieving low stock count", 0, DateTime.UtcNow));
         }

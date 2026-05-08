@@ -16,6 +16,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<EmailService>();
 
+// PDF Service
+builder.Services.AddScoped<PdfService>();
+
 // Background service
 builder.Services.AddHostedService<OverdueReminderService>();
 

@@ -29,22 +29,29 @@ public class PartRequestsController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetMyPartRequests()
     {
-        var customerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (customerIdClaim == null) 
-            return Unauthorized(new ApiResponse<string>(false, "Customer ID not found", string.Empty, DateTime.UtcNow));
+        try
+        {
+            var customerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (customerIdClaim == null) 
+                return Unauthorized(new ApiResponse<string>(false, "Customer ID not found", string.Empty, DateTime.UtcNow));
 
-        var customerId = int.Parse(customerIdClaim);
+            var customerId = int.Parse(customerIdClaim);
 
-        var partRequests = await _db.PartRequests
-            .Where(pr => pr.CustomerId == customerId)
-            .OrderByDescending(pr => pr.CreatedAt)
-            .Select(pr => new PartRequestResponse(
-                pr.Id, pr.PartName, pr.Category, pr.Manufacturer, pr.PartNumber,
-                pr.VehicleCompatibility, pr.QuantityRequested, pr.MaxPrice, pr.Description,
-                pr.Status, pr.CreatedAt, pr.UpdatedAt))
-            .ToListAsync();
+            var partRequests = await _db.PartRequests
+                .Where(pr => pr.CustomerId == customerId)
+                .OrderByDescending(pr => pr.CreatedAt)
+                .Select(pr => new PartRequestResponse(
+                    pr.Id, pr.PartName, pr.Category, pr.Manufacturer, pr.PartNumber,
+                    pr.VehicleCompatibility, pr.QuantityRequested, pr.MaxPrice, pr.Description,
+                    pr.Status, pr.CreatedAt, pr.UpdatedAt))
+                .ToListAsync();
 
-        return Ok(new ApiResponse<List<PartRequestResponse>>(true, "Part requests retrieved successfully", partRequests, DateTime.UtcNow));
+            return Ok(new ApiResponse<List<PartRequestResponse>>(true, "Part requests retrieved successfully", partRequests, DateTime.UtcNow));
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new ApiResponse<string>(false, "An error occurred while retrieving part requests", string.Empty, DateTime.UtcNow));
+        }
     }
 
     /// <summary>
@@ -53,24 +60,31 @@ public class PartRequestsController : ControllerBase
     [HttpGet("{id}")]
     public async Task<IActionResult> GetPartRequestById(int id)
     {
-        var customerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (customerIdClaim == null) 
-            return Unauthorized(new ApiResponse<string>(false, "Customer ID not found", string.Empty, DateTime.UtcNow));
+        try
+        {
+            var customerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (customerIdClaim == null) 
+                return Unauthorized(new ApiResponse<string>(false, "Customer ID not found", string.Empty, DateTime.UtcNow));
 
-        var customerId = int.Parse(customerIdClaim);
+            var customerId = int.Parse(customerIdClaim);
 
-        var partRequest = await _db.PartRequests
-            .FirstOrDefaultAsync(pr => pr.Id == id && pr.CustomerId == customerId);
+            var partRequest = await _db.PartRequests
+                .FirstOrDefaultAsync(pr => pr.Id == id && pr.CustomerId == customerId);
 
-        if (partRequest == null)
-            return NotFound(new ApiResponse<string>(false, "Part request not found", string.Empty, DateTime.UtcNow));
+            if (partRequest == null)
+                return NotFound(new ApiResponse<string>(false, "Part request not found", string.Empty, DateTime.UtcNow));
 
-        return Ok(new ApiResponse<PartRequestResponse>(true, "Part request retrieved successfully",
-            new PartRequestResponse(
-                partRequest.Id, partRequest.PartName, partRequest.Category, partRequest.Manufacturer,
-                partRequest.PartNumber, partRequest.VehicleCompatibility, partRequest.QuantityRequested,
-                partRequest.MaxPrice, partRequest.Description, partRequest.Status,
-                partRequest.CreatedAt, partRequest.UpdatedAt), DateTime.UtcNow));
+            return Ok(new ApiResponse<PartRequestResponse>(true, "Part request retrieved successfully",
+                new PartRequestResponse(
+                    partRequest.Id, partRequest.PartName, partRequest.Category, partRequest.Manufacturer,
+                    partRequest.PartNumber, partRequest.VehicleCompatibility, partRequest.QuantityRequested,
+                    partRequest.MaxPrice, partRequest.Description, partRequest.Status,
+                    partRequest.CreatedAt, partRequest.UpdatedAt), DateTime.UtcNow));
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new ApiResponse<string>(false, "An error occurred while retrieving part request", string.Empty, DateTime.UtcNow));
+        }
     }
 
     /// <summary>
@@ -79,45 +93,65 @@ public class PartRequestsController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> CreatePartRequest([FromBody] CreatePartRequestRequest request)
     {
-        var customerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (customerIdClaim == null) 
-            return Unauthorized(new ApiResponse<string>(false, "Customer ID not found", string.Empty, DateTime.UtcNow));
-
-        var customerId = int.Parse(customerIdClaim);
-
-        // Validate quantity
-        if (request.QuantityRequested <= 0)
-            return BadRequest(new ApiResponse<string>(false, "Quantity requested must be greater than 0", string.Empty, DateTime.UtcNow));
-
-        // Validate max price if provided
-        if (request.MaxPrice.HasValue && request.MaxPrice.Value <= 0)
-            return BadRequest(new ApiResponse<string>(false, "Maximum price must be greater than 0", string.Empty, DateTime.UtcNow));
-
-        var partRequest = new PartRequest
+        try
         {
-            CustomerId = customerId,
-            PartName = request.PartName,
-            Category = request.Category,
-            Manufacturer = request.Manufacturer,
-            PartNumber = request.PartNumber,
-            VehicleCompatibility = request.VehicleCompatibility,
-            QuantityRequested = request.QuantityRequested,
-            MaxPrice = request.MaxPrice,
-            Description = request.Description,
-            Status = "Pending"
-        };
+            var customerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (customerIdClaim == null) 
+                return Unauthorized(new ApiResponse<string>(false, "Customer ID not found", string.Empty, DateTime.UtcNow));
 
-        _db.PartRequests.Add(partRequest);
-        await _db.SaveChangesAsync();
+            var customerId = int.Parse(customerIdClaim);
 
-        var response = new PartRequestResponse(
-            partRequest.Id, partRequest.PartName, partRequest.Category, partRequest.Manufacturer,
-            partRequest.PartNumber, partRequest.VehicleCompatibility, partRequest.QuantityRequested,
-            partRequest.MaxPrice, partRequest.Description, partRequest.Status,
-            partRequest.CreatedAt, partRequest.UpdatedAt);
+            // Validate request data
+            if (request == null)
+                return BadRequest(new ApiResponse<string>(false, "Request data is required", string.Empty, DateTime.UtcNow));
 
-        return CreatedAtAction(nameof(GetPartRequestById), new { id = partRequest.Id },
-            new ApiResponse<PartRequestResponse>(true, "Part request created successfully", response, DateTime.UtcNow));
+            if (string.IsNullOrWhiteSpace(request.PartName))
+                return BadRequest(new ApiResponse<string>(false, "Part name is required", string.Empty, DateTime.UtcNow));
+
+            if (string.IsNullOrWhiteSpace(request.Category))
+                return BadRequest(new ApiResponse<string>(false, "Category is required", string.Empty, DateTime.UtcNow));
+
+            if (string.IsNullOrWhiteSpace(request.VehicleCompatibility))
+                return BadRequest(new ApiResponse<string>(false, "Vehicle compatibility is required", string.Empty, DateTime.UtcNow));
+
+            // Validate quantity
+            if (request.QuantityRequested <= 0)
+                return BadRequest(new ApiResponse<string>(false, "Quantity requested must be greater than 0", string.Empty, DateTime.UtcNow));
+
+            // Validate max price if provided
+            if (request.MaxPrice.HasValue && request.MaxPrice.Value <= 0)
+                return BadRequest(new ApiResponse<string>(false, "Maximum price must be greater than 0", string.Empty, DateTime.UtcNow));
+
+            var partRequest = new PartRequest
+            {
+                CustomerId = customerId,
+                PartName = request.PartName,
+                Category = request.Category,
+                Manufacturer = request.Manufacturer,
+                PartNumber = request.PartNumber,
+                VehicleCompatibility = request.VehicleCompatibility,
+                QuantityRequested = request.QuantityRequested,
+                MaxPrice = request.MaxPrice,
+                Description = request.Description,
+                Status = "Pending"
+            };
+
+            _db.PartRequests.Add(partRequest);
+            await _db.SaveChangesAsync();
+
+            var response = new PartRequestResponse(
+                partRequest.Id, partRequest.PartName, partRequest.Category, partRequest.Manufacturer,
+                partRequest.PartNumber, partRequest.VehicleCompatibility, partRequest.QuantityRequested,
+                partRequest.MaxPrice, partRequest.Description, partRequest.Status,
+                partRequest.CreatedAt, partRequest.UpdatedAt);
+
+            return CreatedAtAction(nameof(GetPartRequestById), new { id = partRequest.Id },
+                new ApiResponse<PartRequestResponse>(true, "Part request created successfully", response, DateTime.UtcNow));
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new ApiResponse<string>(false, "An error occurred while creating part request", string.Empty, DateTime.UtcNow));
+        }
     }
 
     /// <summary>

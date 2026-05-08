@@ -23,7 +23,7 @@ public class VendorsController : ControllerBase
     public async Task<IActionResult> GetAll()
     {
         var vendors = await _db.Vendors
-            .Select(v => new VendorResponse(v.Id, v.Name, v.ContactPerson, v.Phone, v.Email, v.Address, v.CreatedAt))
+            .Select(v => new VendorResponse(v.Id, v.VendorId, v.Name, v.ContactPerson, v.Phone, v.Email, v.Address, v.CreatedAt, v.IsDefault))
             .ToListAsync();
         return Ok(vendors);
     }
@@ -47,25 +47,30 @@ public class VendorsController : ControllerBase
     {
         var v = await _db.Vendors.FindAsync(id);
         if (v == null) return NotFound(new { message = "Vendor not found." });
-        return Ok(new VendorResponse(v.Id, v.Name, v.ContactPerson, v.Phone, v.Email, v.Address, v.CreatedAt));
+        return Ok(new VendorResponse(v.Id, v.VendorId, v.Name, v.ContactPerson, v.Phone, v.Email, v.Address, v.CreatedAt, v.IsDefault));
     }
 
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateVendorRequest request)
     {
+        var count = await _db.Vendors.CountAsync();
+        var vendorId = $"VND-{(count + 1):D6}";
+
         var vendor = new Vendor
         {
+            VendorId = vendorId,
             Name = request.Name,
             ContactPerson = request.ContactPerson,
             Phone = request.Phone,
             Email = request.Email,
             Address = request.Address,
+            IsDefault = false,
         };
 
         _db.Vendors.Add(vendor);
         await _db.SaveChangesAsync();
         return CreatedAtAction(nameof(GetById), new { id = vendor.Id },
-            new VendorResponse(vendor.Id, vendor.Name, vendor.ContactPerson, vendor.Phone, vendor.Email, vendor.Address, vendor.CreatedAt));
+            new VendorResponse(vendor.Id, vendor.VendorId, vendor.Name, vendor.ContactPerson, vendor.Phone, vendor.Email, vendor.Address, vendor.CreatedAt, vendor.IsDefault));
     }
 
     [HttpPut("{id}")]
@@ -74,6 +79,9 @@ public class VendorsController : ControllerBase
         var vendor = await _db.Vendors.FindAsync(id);
         if (vendor == null) return NotFound(new { message = "Vendor not found." });
 
+        if (vendor.IsDefault)
+            return BadRequest(new { message = "Default vendor cannot be edited." });
+
         vendor.Name = request.Name;
         vendor.ContactPerson = request.ContactPerson;
         vendor.Phone = request.Phone;
@@ -81,7 +89,7 @@ public class VendorsController : ControllerBase
         vendor.Address = request.Address;
 
         await _db.SaveChangesAsync();
-        return Ok(new VendorResponse(vendor.Id, vendor.Name, vendor.ContactPerson, vendor.Phone, vendor.Email, vendor.Address, vendor.CreatedAt));
+        return Ok(new VendorResponse(vendor.Id, vendor.VendorId, vendor.Name, vendor.ContactPerson, vendor.Phone, vendor.Email, vendor.Address, vendor.CreatedAt, vendor.IsDefault));
     }
 
     [HttpDelete("{id}")]
@@ -89,6 +97,9 @@ public class VendorsController : ControllerBase
     {
         var vendor = await _db.Vendors.FindAsync(id);
         if (vendor == null) return NotFound(new { message = "Vendor not found." });
+
+        if (vendor.IsDefault)
+            return BadRequest(new { message = "Default vendor cannot be deleted." });
 
         _db.Vendors.Remove(vendor);
         await _db.SaveChangesAsync();

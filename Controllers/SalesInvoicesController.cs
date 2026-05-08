@@ -5,83 +5,26 @@ using Microsoft.EntityFrameworkCore;
 using VehoraBackend.Data;
 using VehoraBackend.DTOs;
 using VehoraBackend.Models;
+using VehoraBackend.Services;
 
 namespace VehoraBackend.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize] // Both Admin and Staff can access
+[Authorize] 
 public class SalesInvoicesController : ControllerBase
 {
     private readonly AppDbContext _db;
+    private readonly EmailService _email;
 
-    public SalesInvoicesController(AppDbContext db)
+    public SalesInvoicesController(AppDbContext db, EmailService email)
     {
         _db = db;
+        _email = email;
     }
 
-    /// <summary>
-    /// GET api/salesinvoices
-    /// Returns all sales invoices with their line items.
-    /// </summary>
-    [HttpGet]
-    public async Task<IActionResult> GetAll()
-    {
-        var invoices = await _db.SalesInvoices
-            .AsNoTracking()
-            .Include(s => s.Customer)
-            .Include(s => s.CreatedBy)
-            .Include(s => s.Items)
-                .ThenInclude(i => i.Part)
-            .OrderByDescending(s => s.InvoiceDate)
-            .Select(s => new SalesInvoiceResponse(
-                s.Id,
-                s.CustomerId,
-                s.Customer!.FullName,
-                s.Customer.Phone,
-                s.Customer.VehicleNumber,
-                s.CreatedBy!.FullName,
-                s.InvoiceDate,
-                s.SubTotal,
-                s.DiscountAmount,
-                s.TotalAmount,
-                s.IsPaid,
-                s.Notes,
-                s.CreatedAt,
-                s.Items.Select(i => new SalesInvoiceItemResponse(
-                    i.Id,
-                    i.PartId,
-                    i.Part!.Name,
-                    i.Part.Category,
-                    i.Quantity,
-                    i.UnitPrice,
-                    i.TotalPrice
-                )).ToList()
-            ))
-            .ToListAsync();
-
-        return Ok(invoices);
-    }
-
-    /// <summary>
-    /// GET api/salesinvoices/{id}
-    /// Returns a single sales invoice by ID.
-    /// </summary>
-    [HttpGet("{id}")]
-    public async Task<IActionResult> GetById(int id)
-    {
-        var invoice = await _db.SalesInvoices
-            .AsNoTracking()
-            .Include(s => s.Customer)
-            .Include(s => s.CreatedBy)
-            .Include(s => s.Items)
-                .ThenInclude(i => i.Part)
-            .FirstOrDefaultAsync(s => s.Id == id);
-
-        if (invoice == null)
-            return NotFound(new { message = "Invoice not found." });
-
-        return Ok(new SalesInvoiceResponse(
+    private static SalesInvoiceResponse ToResponse(SalesInvoice invoice) =>
+        new(
             invoice.Id,
             invoice.CustomerId,
             invoice.Customer!.FullName,
@@ -95,6 +38,9 @@ public class SalesInvoicesController : ControllerBase
             invoice.IsPaid,
             invoice.Notes,
             invoice.CreatedAt,
+            invoice.EmailSent,
+            invoice.EmailSentAt,
+            invoice.EmailSentTo,
             invoice.Items.Select(i => new SalesInvoiceItemResponse(
                 i.Id,
                 i.PartId,
@@ -104,15 +50,38 @@ public class SalesInvoicesController : ControllerBase
                 i.UnitPrice,
                 i.TotalPrice
             )).ToList()
-        ));
+        );
+
+    [HttpGet]
+    public async Task<IActionResult> GetAll()
+    {
+        var invoices = await _db.SalesInvoices
+            .AsNoTracking()
+            .Include(s => s.Customer)
+            .Include(s => s.CreatedBy)
+            .Include(s => s.Items).ThenInclude(i => i.Part)
+            .OrderByDescending(s => s.InvoiceDate)
+            .ToListAsync();
+
+        return Ok(invoices.Select(ToResponse));
     }
 
-    /// <summary>
-    /// POST api/salesinvoices
-    /// Creates a sales invoice, deducts stock, and applies 10% loyalty discount if subtotal > 5000.
-    /// Feature 7: Sell parts and create invoices.
-    /// Feature 16: 10% discount if total spend > Rs. 5000 in a single purchase.
-    /// </summary>
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetById(int id)
+    {
+        var invoice = await _db.SalesInvoices
+            .AsNoTracking()
+            .Include(s => s.Customer)
+            .Include(s => s.CreatedBy)
+            .Include(s => s.Items).ThenInclude(i => i.Part)
+            .FirstOrDefaultAsync(s => s.Id == id);
+
+        if (invoice == null)
+            return NotFound(new { message = "Invoice not found." });
+
+        return Ok(ToResponse(invoice));
+    }
+
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateSalesInvoiceRequest request)
     {
@@ -120,16 +89,15 @@ public class SalesInvoicesController : ControllerBase
         if (staffIdClaim == null) return Unauthorized();
         var staffId = int.Parse(staffIdClaim);
 
-        // Validate customer exists
+        // Validate customer
         var customer = await _db.Customers.FindAsync(request.CustomerId);
         if (customer == null)
             return BadRequest(new { message = "Customer not found." });
 
-        // Validate at least one item
+        // Validate items
         if (request.Items == null || request.Items.Count == 0)
             return BadRequest(new { message = "Invoice must have at least one item." });
 
-        // Build items and calculate subtotal
         var invoiceItems = new List<SalesInvoiceItem>();
         decimal subTotal = 0;
 
@@ -145,7 +113,6 @@ public class SalesInvoicesController : ControllerBase
             if (itemRequest.UnitPrice <= 0)
                 return BadRequest(new { message = "Unit price must be greater than 0." });
 
-            // Check sufficient stock
             if (part.StockQuantity < itemRequest.Quantity)
                 return BadRequest(new { message = $"Insufficient stock for '{part.Name}'. Available: {part.StockQuantity}." });
 
@@ -157,14 +124,12 @@ public class SalesInvoicesController : ControllerBase
                 PartId = itemRequest.PartId,
                 Quantity = itemRequest.Quantity,
                 UnitPrice = itemRequest.UnitPrice,
-                TotalPrice = lineTotal
+                TotalPrice = lineTotal,
             });
 
-            // Deduct stock
             part.StockQuantity -= itemRequest.Quantity;
         }
 
-        // Feature 16: Apply 10% loyalty discount if subtotal exceeds Rs. 5000
         decimal discountAmount = subTotal > 5000 ? Math.Round(subTotal * 0.10m, 2) : 0;
         decimal totalAmount = subTotal - discountAmount;
 
@@ -172,55 +137,34 @@ public class SalesInvoicesController : ControllerBase
         {
             CustomerId = request.CustomerId,
             CreatedByStaffId = staffId,
-            InvoiceDate = DateTime.UtcNow,
+            InvoiceDate = request.InvoiceDate,
             SubTotal = subTotal,
             DiscountAmount = discountAmount,
             TotalAmount = totalAmount,
             IsPaid = request.IsPaid,
             Notes = request.Notes,
-            Items = invoiceItems
+            Items = invoiceItems,
         };
 
         _db.SalesInvoices.Add(invoice);
         await _db.SaveChangesAsync();
 
-        // Reload with relations for response
+        // Reload navigation properties for response + email
         await _db.Entry(invoice).Reference(i => i.Customer).LoadAsync();
         await _db.Entry(invoice).Reference(i => i.CreatedBy).LoadAsync();
-        await _db.Entry(invoice).Collection(i => i.Items).Query()
-            .Include(i => i.Part).LoadAsync();
+        await _db.Entry(invoice).Collection(i => i.Items).Query().Include(i => i.Part).LoadAsync();
 
-        return CreatedAtAction(nameof(GetById), new { id = invoice.Id },
-            new SalesInvoiceResponse(
-                invoice.Id,
-                invoice.CustomerId,
-                invoice.Customer!.FullName,
-                invoice.Customer.Phone,
-                invoice.Customer.VehicleNumber,
-                invoice.CreatedBy!.FullName,
-                invoice.InvoiceDate,
-                invoice.SubTotal,
-                invoice.DiscountAmount,
-                invoice.TotalAmount,
-                invoice.IsPaid,
-                invoice.Notes,
-                invoice.CreatedAt,
-                invoice.Items.Select(i => new SalesInvoiceItemResponse(
-                    i.Id,
-                    i.PartId,
-                    i.Part!.Name,
-                    i.Part!.Category,
-                    i.Quantity,
-                    i.UnitPrice,
-                    i.TotalPrice
-                )).ToList()
-            ));
+        var response = ToResponse(invoice);
+
+        // Feature 11: auto-send email (fire-and-forget style — don't fail the request if email fails)
+        if (!string.IsNullOrWhiteSpace(customer.Email))
+        {
+            _ = TrySendEmailAndMarkAsync(invoice.Id, response, customer.Email);
+        }
+
+        return CreatedAtAction(nameof(GetById), new { id = invoice.Id }, response);
     }
 
-    /// <summary>
-    /// PATCH api/salesinvoices/{id}/mark-paid
-    /// Marks an invoice as paid.
-    /// </summary>
     [HttpPatch("{id}/mark-paid")]
     public async Task<IActionResult> MarkPaid(int id)
     {
@@ -232,5 +176,68 @@ public class SalesInvoicesController : ControllerBase
         await _db.SaveChangesAsync();
 
         return Ok(new { message = "Invoice marked as paid." });
+    }
+
+    [HttpPost("{id}/send-email")]
+    public async Task<IActionResult> SendEmail(int id, [FromBody] SendInvoiceEmailRequest request)
+    {
+        var invoice = await _db.SalesInvoices
+            .Include(s => s.Customer)
+            .Include(s => s.CreatedBy)
+            .Include(s => s.Items).ThenInclude(i => i.Part)
+            .FirstOrDefaultAsync(s => s.Id == id);
+
+        if (invoice == null)
+            return NotFound(new { message = "Invoice not found." });
+
+        // Resolve destination email — use override if supplied, else customer's email
+        var toEmail = !string.IsNullOrWhiteSpace(request?.ToEmail)
+            ? request.ToEmail
+            : invoice.Customer?.Email;
+
+        if (string.IsNullOrWhiteSpace(toEmail))
+            return BadRequest(new { message = "No email address available. Please provide a destination email." });
+
+        try
+        {
+            await _email.SendInvoiceEmailAsync(ToResponse(invoice), toEmail);
+
+            // Update sent status
+            invoice.EmailSent = true;
+            invoice.EmailSentAt = DateTime.UtcNow;
+            invoice.EmailSentTo = toEmail;
+            await _db.SaveChangesAsync();
+
+            return Ok(new SendInvoiceEmailResponse(
+                invoice.Id,
+                toEmail,
+                invoice.EmailSentAt!.Value,
+                $"Invoice #{invoice.Id} successfully sent to {toEmail}."
+            ));
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { message = $"Failed to send email: {ex.Message}" });
+        }
+    }
+
+    private async Task TrySendEmailAndMarkAsync(int invoiceId, SalesInvoiceResponse response, string toEmail)
+    {
+        try
+        {
+            await _email.SendInvoiceEmailAsync(response, toEmail);
+
+            var invoice = await _db.SalesInvoices.FindAsync(invoiceId);
+            if (invoice != null)
+            {
+                invoice.EmailSent = true;
+                invoice.EmailSentAt = DateTime.UtcNow;
+                invoice.EmailSentTo = toEmail;
+                await _db.SaveChangesAsync();
+            }
+        }
+        catch
+        {
+        }
     }
 }

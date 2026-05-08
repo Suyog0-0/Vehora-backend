@@ -16,11 +16,13 @@ public class SalesInvoicesController : ControllerBase
 {
     private readonly AppDbContext _db;
     private readonly EmailService _email;
+    private readonly PdfService _pdf;
 
-    public SalesInvoicesController(AppDbContext db, EmailService email)
+    public SalesInvoicesController(AppDbContext db, EmailService email, PdfService pdf)
     {
         _db = db;
         _email = email;
+        _pdf = pdf;
     }
 
     private static SalesInvoiceResponse ToResponse(SalesInvoice invoice) =>
@@ -200,7 +202,8 @@ public class SalesInvoicesController : ControllerBase
 
         try
         {
-            await _email.SendInvoiceEmailAsync(ToResponse(invoice), toEmail);
+            var pdfBytes = _pdf.GenerateInvoicePdf(ToResponse(invoice));
+            await _email.SendInvoiceEmailAsync(ToResponse(invoice), toEmail, pdfBytes);
 
             // Update sent status
             invoice.EmailSent = true;
@@ -225,7 +228,8 @@ public class SalesInvoicesController : ControllerBase
     {
         try
         {
-            await _email.SendInvoiceEmailAsync(response, toEmail);
+            var pdfBytes = _pdf.GenerateInvoicePdf(response);
+            await _email.SendInvoiceEmailAsync(response, toEmail, pdfBytes);
 
             var invoice = await _db.SalesInvoices.FindAsync(invoiceId);
             if (invoice != null)
@@ -238,6 +242,7 @@ public class SalesInvoicesController : ControllerBase
         }
         catch
         {
+            // fire-and-forget: silently swallow errors
         }
     }
 }

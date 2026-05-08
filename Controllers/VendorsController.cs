@@ -28,6 +28,20 @@ public class VendorsController : ControllerBase
         return Ok(vendors);
     }
 
+    // NEW — used by CustomerDashboardPage to display vendor names
+    // GET /api/vendors/names  — accessible by any logged-in user (Customer, Staff, Admin)
+    [HttpGet("names")]
+    [Authorize]   // override class-level Admin restriction — any role can call this
+    public async Task<IActionResult> GetVendorNames()
+    {
+        var vendors = await _db.Vendors
+            .OrderBy(v => v.Name)
+            .Select(v => new VendorNameItem(v.Name))
+            .ToListAsync();
+
+        return Ok(new VendorNamesResponse(vendors));
+    }
+
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id)
     {

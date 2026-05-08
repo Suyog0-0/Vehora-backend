@@ -28,6 +28,18 @@ public class PartsController : ControllerBase
         return Ok(parts);
     }
 
+    // NEW — used by CustomerDashboardPage to show "Total Available Parts"
+    // GET /api/parts/available-summary
+    [HttpGet("available-summary")]
+    public async Task<IActionResult> GetAvailableSummary()
+    {
+        var totalAvailableParts = await _db.Parts
+            .Where(p => p.StockQuantity > 0)
+            .CountAsync();
+
+        return Ok(new PartsAvailableSummaryResponse(totalAvailableParts));
+    }
+
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id)
     {

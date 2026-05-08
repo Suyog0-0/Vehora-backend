@@ -13,6 +13,10 @@ public class Customer
     public string VehicleMake { get; set; } = string.Empty;
     public string VehicleModel { get; set; } = string.Empty;
     public int VehicleYear { get; set; }
+
+    // Profile picture — stores relative URL e.g. /uploads/profiles/cust-42.jpg
+    public string? ProfilePictureUrl { get; set; }
+
     public bool IsDefault { get; set; } = false;
     public int RegisteredByStaffId { get; set; }
     public Staff? RegisteredBy { get; set; }

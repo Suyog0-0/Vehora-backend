@@ -4,6 +4,19 @@ namespace VehoraBackend.DTOs;
 public record LoginRequest(string Email, string Password);
 public record LoginResponse(string Token, string Role, string FullName, int StaffId);
 
+// Customer self-registration (public endpoint)
+public record CustomerRegisterRequest(
+    string FullName,
+    string Phone,
+    string Email,
+    string Password,
+    string Address,
+    string VehicleNumber,
+    string VehicleMake,
+    string VehicleModel,
+    int VehicleYear
+);
+
 // Staff
 public record CreateStaffRequest(string FullName, string Email, string Password, string Role, string Phone);
 public record UpdateStaffRequest(string FullName, string Email, string Role, string Phone, bool IsActive);
@@ -14,15 +27,52 @@ public record CreatePartRequest(string Name, string Category, decimal Price, int
 public record UpdatePartRequest(string Name, string Category, decimal Price, int StockQuantity, string? Description);
 public record PartResponse(int Id, string Name, string Category, decimal Price, int StockQuantity, string? Description, DateTime UpdatedAt);
 
+// Parts available summary for customer dashboard
+public record PartsAvailableSummaryResponse(int TotalAvailableParts);
+
 // Vendors
 public record CreateVendorRequest(string Name, string ContactPerson, string Phone, string Email, string Address);
 public record UpdateVendorRequest(string Name, string ContactPerson, string Phone, string Email, string Address);
 public record VendorResponse(int Id, string Name, string ContactPerson, string Phone, string Email, string Address, DateTime CreatedAt);
 
-// Customers
+// Vendor names list
+public record VendorNameItem(string Name);
+public record VendorNamesResponse(List<VendorNameItem> Vendors);
+
+// Customers (admin-managed)
 public record CreateCustomerRequest(string FullName, string Phone, string Email, string Password, string Address, string VehicleNumber, string VehicleMake, string VehicleModel, int VehicleYear);
 public record UpdateCustomerRequest(string FullName, string Phone, string Email, string Address, string VehicleNumber, string VehicleMake, string VehicleModel, int VehicleYear, string? NewPassword);
 public record CustomerResponse(int Id, string CustomerId, string FullName, string Phone, string Email, string Address, string VehicleNumber, string VehicleMake, string VehicleModel, int VehicleYear, string RegisteredBy, DateTime CreatedAt, bool IsDefault);
+
+// Customer's own profile — includes ProfilePictureUrl
+public record CustomerProfileResponse(
+    int Id,
+    string CustomerId,
+    string FullName,
+    string Email,
+    string Phone,
+    string Address,
+    string VehicleNumber,
+    string VehicleMake,
+    string VehicleModel,
+    int VehicleYear,
+    string RegisteredBy,
+    DateTime CreatedAt,
+    string? ProfilePictureUrl
+);
+
+public record UpdateCustomerProfileRequest(
+    string FullName,
+    string Phone,
+    string Email,
+    string Address,
+    string VehicleNumber,
+    string VehicleMake,
+    string VehicleModel,
+    int VehicleYear,
+    string? CurrentPassword,
+    string? NewPassword
+);
 
 // Financial Reports
 public record FinancialReportResponse(

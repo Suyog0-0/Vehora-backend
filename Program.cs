@@ -145,7 +145,7 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
-
+app.UseStaticFiles();
 app.UseCors("AllowFrontend");
 
 app.UseSwagger();

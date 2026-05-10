@@ -41,7 +41,7 @@ public record VendorNamesResponse(List<VendorNameItem> Vendors);
 
 // Customers (admin-managed)
 public record CreateCustomerRequest(string FullName, string Phone, string Email, string Password, string Address, string VehicleNumber, string VehicleMake, string VehicleModel, int VehicleYear);
-public record UpdateCustomerRequest(string FullName, string Phone, string Email, string Address, string VehicleNumber, string VehicleMake, string VehicleModel, int VehicleYear, string? NewPassword);
+public record UpdateCustomerRequest(string FullName, string Phone, string Email, string Address, string VehicleNumber, string VehicleMake, string VehicleModel, int VehicleYear, string? CurrentPassword, string? NewPassword);
 public record CustomerResponse(int Id, string CustomerId, string FullName, string Phone, string Email, string Address, string VehicleNumber, string VehicleMake, string VehicleModel, int VehicleYear, string RegisteredBy, DateTime CreatedAt, bool IsDefault);
 
 // Customer's own profile — includes ProfilePictureUrl
@@ -136,4 +136,3 @@ public record SendInvoiceEmailResponse(
     DateTime SentAt,
     string Message
 );
-

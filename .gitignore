@@ -26,5 +26,8 @@ Thumbs.db
 # Logs
 *.log
 
-# Uploaded files ( not push images)
-wwwroot/uploads/
+# Uploaded files (don't push images)
+wwwroot/uploads/**
+!wwwroot/uploads/.gitkeep
+!wwwroot/uploads/profiles/
+!wwwroot/uploads/profiles/.gitkeep

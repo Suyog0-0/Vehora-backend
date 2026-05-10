@@ -12,15 +12,17 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 
-// JWT
+// Services
 builder.Services.AddScoped<JwtService>();
-
-// Email Service
 builder.Services.AddScoped<EmailService>();
 
-// Overdue Reminder Background Service
+// PDF Service
+builder.Services.AddScoped<PdfService>();
+
+// Background service
 builder.Services.AddHostedService<OverdueReminderService>();
 
+// Authentication
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -52,7 +54,7 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddControllers();
 
-// Swagger with JWT support
+// Swagger
 builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new OpenApiInfo
@@ -69,7 +71,7 @@ builder.Services.AddSwaggerGen(c =>
         Scheme = "Bearer",
         BearerFormat = "JWT",
         In = ParameterLocation.Header,
-        Description = "Enter your JWT token. Example: eyJhbGci..."
+        Description = "Enter JWT token"
     });
 
     c.AddSecurityRequirement(new OpenApiSecurityRequirement
@@ -94,8 +96,10 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
     db.Database.Migrate();
 
+    // Admin
     if (!db.Staff.Any(s => s.Email == "admin@vehora.com"))
     {
         db.Staff.Add(new VehoraBackend.Models.Staff
@@ -110,6 +114,7 @@ using (var scope = app.Services.CreateScope())
         });
     }
 
+    // Staff
     if (!db.Staff.Any(s => s.Email == "staff@gmail.com"))
     {
         db.Staff.Add(new VehoraBackend.Models.Staff
@@ -124,11 +129,11 @@ using (var scope = app.Services.CreateScope())
         });
     }
 
-    db.SaveChanges();
-
+    // Customer
     if (!db.Customers.Any(c => c.Email == "customer@gmail.com"))
     {
         var adminId = db.Staff.First(s => s.Email == "admin@vehora.com").Id;
+
         db.Customers.Add(new VehoraBackend.Models.Customer
         {
             CustomerId = "VHR-000001",
@@ -144,9 +149,9 @@ using (var scope = app.Services.CreateScope())
             RegisteredByStaffId = adminId,
             IsDefault = true,
         });
-        db.SaveChanges();
     }
 
+    // Vendor (from incoming branch)
     if (!db.Vendors.Any(v => v.Email == "default@vendor.com"))
     {
         db.Vendors.Add(new VehoraBackend.Models.Vendor
@@ -159,9 +164,13 @@ using (var scope = app.Services.CreateScope())
             Address = "Kathmandu, Nepal",
             IsDefault = true,
         });
-        db.SaveChanges();
     }
+
+    db.SaveChanges();
 }
+
+// Static files (IMPORTANT for images / uploads)
+app.UseStaticFiles();
 
 app.UseCors("AllowFrontend");
 

@@ -25,3 +25,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Uploaded files ( not push images)
+wwwroot/uploads/

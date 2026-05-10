@@ -60,6 +60,9 @@ namespace VehoraBackend.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("ProfilePictureUrl")
+                        .HasColumnType("text");
+
                     b.Property<int>("RegisteredByStaffId")
                         .HasColumnType("integer");
 

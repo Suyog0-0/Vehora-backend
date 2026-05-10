@@ -29,14 +29,14 @@ public class CustomerServiceHistoryController : ControllerBase
         try
         {
             var customerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (customerIdClaim == null) 
+            if (customerIdClaim == null)
                 return Unauthorized(new ApiResponse<string>(false, "Customer ID not found", string.Empty, DateTime.UtcNow));
 
             var customerId = int.Parse(customerIdClaim);
 
             // Only return approved/confirmed appointments (status: "Confirmed", "Completed", "Approved")
             var approvedStatuses = new[] { "Confirmed", "Completed", "Approved" };
-            
+
             var services = await _db.ServiceAppointments
                 .AsNoTracking()
                 .Where(a => a.CustomerId == customerId && approvedStatuses.Contains(a.Status))
@@ -55,7 +55,7 @@ public class CustomerServiceHistoryController : ControllerBase
 
             return Ok(new ApiResponse<List<CustomerServiceHistoryResponse>>(true, "Service history retrieved successfully", services, DateTime.UtcNow));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return StatusCode(500, new ApiResponse<string>(false, "An error occurred while retrieving service history", string.Empty, DateTime.UtcNow));
         }
@@ -70,7 +70,7 @@ public class CustomerServiceHistoryController : ControllerBase
         try
         {
             var customerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (customerIdClaim == null) 
+            if (customerIdClaim == null)
                 return Unauthorized(new ApiResponse<string>(false, "Customer ID not found", string.Empty, DateTime.UtcNow));
 
             var customerId = int.Parse(customerIdClaim);
@@ -91,12 +91,12 @@ public class CustomerServiceHistoryController : ControllerBase
 
             var response = new CustomerServiceDetailResponse(
                 service.Id,
-                service.Customer.FullName,
-                service.Customer.Phone,
-                service.Customer.VehicleNumber,
-                service.Customer.VehicleMake,
-                service.Customer.VehicleModel,
-                service.Customer.VehicleYear,
+                service.Customer?.FullName ?? string.Empty,        // Fix #1
+                service.Customer?.Phone ?? string.Empty,
+                service.Customer?.VehicleNumber ?? string.Empty,
+                service.Customer?.VehicleMake ?? string.Empty,
+                service.Customer?.VehicleModel ?? string.Empty,
+                service.Customer?.VehicleYear ?? 0,                // Fix #2
                 service.ScheduledDate,
                 service.ServiceType,
                 service.VehicleDetails,
@@ -108,7 +108,7 @@ public class CustomerServiceHistoryController : ControllerBase
 
             return Ok(new ApiResponse<CustomerServiceDetailResponse>(true, "Service details retrieved successfully", response, DateTime.UtcNow));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return StatusCode(500, new ApiResponse<string>(false, "An error occurred while retrieving service details", string.Empty, DateTime.UtcNow));
         }
@@ -123,13 +123,13 @@ public class CustomerServiceHistoryController : ControllerBase
         try
         {
             var customerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (customerIdClaim == null) 
+            if (customerIdClaim == null)
                 return Unauthorized(new ApiResponse<string>(false, "Customer ID not found", string.Empty, DateTime.UtcNow));
 
             var customerId = int.Parse(customerIdClaim);
 
             var approvedStatuses = new[] { "Confirmed", "Completed", "Approved" };
-            
+
             var services = await _db.ServiceAppointments
                 .AsNoTracking()
                 .Where(a => a.CustomerId == customerId && approvedStatuses.Contains(a.Status))
@@ -148,7 +148,7 @@ public class CustomerServiceHistoryController : ControllerBase
 
             return Ok(new ApiResponse<CustomerServiceStatsResponse>(true, "Service statistics retrieved successfully", stats, DateTime.UtcNow));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return StatusCode(500, new ApiResponse<string>(false, "An error occurred while retrieving service statistics", string.Empty, DateTime.UtcNow));
         }

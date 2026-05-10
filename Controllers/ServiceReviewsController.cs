@@ -47,7 +47,7 @@ public class ServiceReviewsController : ControllerBase
 
             return Ok(new ApiResponse<List<ServiceReviewResponse>>(true, "Reviews retrieved successfully", reviews, DateTime.UtcNow));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return StatusCode(500, new ApiResponse<string>(false, "An error occurred while retrieving reviews", string.Empty, DateTime.UtcNow));
         }
@@ -79,7 +79,7 @@ public class ServiceReviewsController : ControllerBase
                     review.WouldRecommend, review.ServiceType, review.IsApproved,
                     review.CreatedAt, review.UpdatedAt), DateTime.UtcNow));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return StatusCode(500, new ApiResponse<string>(false, "An error occurred while retrieving review", string.Empty, DateTime.UtcNow));
         }
@@ -135,7 +135,7 @@ public class ServiceReviewsController : ControllerBase
             return CreatedAtAction(nameof(GetReviewById), new { id = review.Id },
                 new ApiResponse<ServiceReviewResponse>(true, "Review created successfully and submitted for approval", response, DateTime.UtcNow));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return StatusCode(500, new ApiResponse<string>(false, "An error occurred while creating review", string.Empty, DateTime.UtcNow));
         }

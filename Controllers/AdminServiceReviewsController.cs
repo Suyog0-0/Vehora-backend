@@ -51,7 +51,7 @@ public class AdminServiceReviewsController : ControllerBase
 
             return Ok(new ApiResponse<object>(true, "Reviews retrieved successfully", reviews, DateTime.UtcNow));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return StatusCode(500, new ApiResponse<string>(false, "An error occurred while retrieving reviews", string.Empty, DateTime.UtcNow));
         }
@@ -76,7 +76,7 @@ public class AdminServiceReviewsController : ControllerBase
 
             return Ok(new ApiResponse<string>(true, "Review status updated successfully", string.Empty, DateTime.UtcNow));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return StatusCode(500, new ApiResponse<string>(false, "An error occurred while updating review status", string.Empty, DateTime.UtcNow));
         }
@@ -114,7 +114,7 @@ public class AdminServiceReviewsController : ControllerBase
 
             return Ok(new ApiResponse<object>(true, "Review retrieved successfully", response, DateTime.UtcNow));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return StatusCode(500, new ApiResponse<string>(false, "An error occurred while retrieving review", string.Empty, DateTime.UtcNow));
         }

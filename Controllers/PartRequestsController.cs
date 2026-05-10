@@ -48,7 +48,7 @@ public class PartRequestsController : ControllerBase
 
             return Ok(new ApiResponse<List<PartRequestResponse>>(true, "Part requests retrieved successfully", partRequests, DateTime.UtcNow));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return StatusCode(500, new ApiResponse<string>(false, "An error occurred while retrieving part requests", string.Empty, DateTime.UtcNow));
         }
@@ -81,7 +81,7 @@ public class PartRequestsController : ControllerBase
                     partRequest.MaxPrice, partRequest.Description, partRequest.Status,
                     partRequest.CreatedAt, partRequest.UpdatedAt), DateTime.UtcNow));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return StatusCode(500, new ApiResponse<string>(false, "An error occurred while retrieving part request", string.Empty, DateTime.UtcNow));
         }
@@ -148,7 +148,7 @@ public class PartRequestsController : ControllerBase
             return CreatedAtAction(nameof(GetPartRequestById), new { id = partRequest.Id },
                 new ApiResponse<PartRequestResponse>(true, "Part request created successfully", response, DateTime.UtcNow));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return StatusCode(500, new ApiResponse<string>(false, "An error occurred while creating part request", string.Empty, DateTime.UtcNow));
         }

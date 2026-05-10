@@ -59,7 +59,6 @@ public class CustomersController : ControllerBase
         if (await _db.Customers.AnyAsync(c => c.Email == request.Email))
             return BadRequest(new { message = "A customer with this email already exists." });
 
-        // Generate customer ID — always starts after existing count
         var count = await _db.Customers.CountAsync();
         var customerId = $"VHR-{(count + 1):D6}";
 
@@ -98,7 +97,6 @@ public class CustomersController : ControllerBase
             .FirstOrDefaultAsync(c => c.Id == id);
         if (customer == null) return NotFound(new { message = "Customer not found." });
 
-        // Block editing default customer
         if (customer.IsDefault)
             return BadRequest(new { message = "The default customer account cannot be edited." });
 
@@ -111,8 +109,23 @@ public class CustomersController : ControllerBase
         customer.VehicleModel = request.VehicleModel;
         customer.VehicleYear = request.VehicleYear;
 
+        // ── Password change: only allowed when currentPassword is correct ──────
         if (!string.IsNullOrWhiteSpace(request.NewPassword))
+        {
+            // 1. currentPassword must be provided
+            if (string.IsNullOrWhiteSpace(request.CurrentPassword))
+                return BadRequest(new { message = "Current password is required to set a new password." });
+
+            // 2. currentPassword must match the stored hash
+            if (!BCrypt.Net.BCrypt.Verify(request.CurrentPassword, customer.PasswordHash))
+                return BadRequest(new { message = "Current password is incorrect." });
+
+            // 3. New password must be at least 6 characters
+            if (request.NewPassword.Length < 6)
+                return BadRequest(new { message = "New password must be at least 6 characters." });
+
             customer.PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.NewPassword);
+        }
 
         await _db.SaveChangesAsync();
         return Ok(new CustomerResponse(
@@ -128,7 +141,6 @@ public class CustomersController : ControllerBase
         var customer = await _db.Customers.FindAsync(id);
         if (customer == null) return NotFound(new { message = "Customer not found." });
 
-        // Block deleting default customer
         if (customer.IsDefault)
             return BadRequest(new { message = "The default customer account cannot be deleted." });
 

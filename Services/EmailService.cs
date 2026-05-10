@@ -18,7 +18,7 @@ public class EmailService
     }
 
     // ── Existing: Send Invoice Email ──────────────────────────────────────────
-    public async Task SendInvoiceEmailAsync(SalesInvoiceResponse invoice, string toEmail)
+    public async Task SendInvoiceEmailAsync(SalesInvoiceResponse invoice, string toEmail, byte[]? pdfAttachment = null)
     {
         var smtpHost = _config["Email:SmtpHost"] ?? "smtp.gmail.com";
         var smtpPort = int.Parse(_config["Email:SmtpPort"] ?? "587");
@@ -41,6 +41,14 @@ public class EmailService
         };
 
         mail.To.Add(toEmail);
+
+        // Attach PDF if provided
+        if (pdfAttachment != null && pdfAttachment.Length > 0)
+        {
+            var stream = new MemoryStream(pdfAttachment);
+            var attachment = new Attachment(stream, $"Invoice_{invoice.Id}_Vehora.pdf", "application/pdf");
+            mail.Attachments.Add(attachment);
+        }
 
         await client.SendMailAsync(mail);
         _logger.LogInformation("Invoice #{InvoiceId} email sent to {Email}", invoice.Id, toEmail);

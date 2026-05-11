@@ -129,6 +129,9 @@ using (var scope = app.Services.CreateScope())
         });
     }
 
+
+    db.SaveChanges();
+
     // Customer
     if (!db.Customers.Any(c => c.Email == "customer@gmail.com"))
     {
@@ -151,7 +154,7 @@ using (var scope = app.Services.CreateScope())
         });
     }
 
-    // Vendor (from incoming branch)
+    // Vendor
     if (!db.Vendors.Any(v => v.Email == "default@vendor.com"))
     {
         db.Vendors.Add(new VehoraBackend.Models.Vendor
@@ -169,7 +172,7 @@ using (var scope = app.Services.CreateScope())
     db.SaveChanges();
 }
 
-// Static files (IMPORTANT for images / uploads)
+// Static files
 app.UseStaticFiles();
 
 app.UseCors("AllowFrontend");

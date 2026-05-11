@@ -54,7 +54,7 @@ public class AdminPartRequestsController : ControllerBase
 
             return Ok(new ApiResponse<object>(true, "Part requests retrieved successfully", partRequests, DateTime.UtcNow));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return StatusCode(500, new ApiResponse<string>(false, "An error occurred while retrieving part requests", string.Empty, DateTime.UtcNow));
         }
@@ -84,7 +84,7 @@ public class AdminPartRequestsController : ControllerBase
 
             return Ok(new ApiResponse<string>(true, "Part request status updated successfully", string.Empty, DateTime.UtcNow));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return StatusCode(500, new ApiResponse<string>(false, "An error occurred while updating part request status", string.Empty, DateTime.UtcNow));
         }
@@ -125,7 +125,7 @@ public class AdminPartRequestsController : ControllerBase
 
             return Ok(new ApiResponse<object>(true, "Part request retrieved successfully", response, DateTime.UtcNow));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return StatusCode(500, new ApiResponse<string>(false, "An error occurred while retrieving part request", string.Empty, DateTime.UtcNow));
         }

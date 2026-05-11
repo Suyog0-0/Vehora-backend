@@ -47,7 +47,7 @@ public class ServiceAppointmentsController : ControllerBase
 
             return Ok(new ApiResponse<List<ServiceAppointmentResponse>>(true, "Appointments retrieved successfully", appointments, DateTime.UtcNow));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return StatusCode(500, new ApiResponse<string>(false, "An error occurred while retrieving appointments", string.Empty, DateTime.UtcNow));
         }
@@ -79,7 +79,7 @@ public class ServiceAppointmentsController : ControllerBase
                     appointment.VehicleDetails, appointment.Status, appointment.Notes,
                     appointment.CreatedAt, appointment.UpdatedAt), DateTime.UtcNow));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return StatusCode(500, new ApiResponse<string>(false, "An error occurred while retrieving appointment", string.Empty, DateTime.UtcNow));
         }
@@ -134,7 +134,7 @@ public class ServiceAppointmentsController : ControllerBase
             return CreatedAtAction(nameof(GetAppointmentById), new { id = appointment.Id },
                 new ApiResponse<ServiceAppointmentResponse>(true, "Appointment created successfully", response, DateTime.UtcNow));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return StatusCode(500, new ApiResponse<string>(false, "An error occurred while creating appointment", string.Empty, DateTime.UtcNow));
         }

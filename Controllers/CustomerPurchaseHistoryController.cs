@@ -29,7 +29,7 @@ public class CustomerPurchaseHistoryController : ControllerBase
         try
         {
             var customerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (customerIdClaim == null) 
+            if (customerIdClaim == null)
                 return Unauthorized(new ApiResponse<string>(false, "Customer ID not found", string.Empty, DateTime.UtcNow));
 
             var customerId = int.Parse(customerIdClaim);
@@ -45,8 +45,8 @@ public class CustomerPurchaseHistoryController : ControllerBase
                     s.TotalAmount,
                     s.IsPaid,
                     s.Items.Select(i => new PurchaseItemResponse(
-                        i.Part.Name,
-                        i.Part.Category,
+                        i.Part != null ? i.Part.Name : string.Empty,       // Fix #1
+                        i.Part != null ? i.Part.Category : string.Empty,   // Fix #2
                         i.Quantity,
                         i.UnitPrice,
                         i.TotalPrice
@@ -56,7 +56,7 @@ public class CustomerPurchaseHistoryController : ControllerBase
 
             return Ok(new ApiResponse<List<CustomerPurchaseHistoryResponse>>(true, "Purchase history retrieved successfully", purchases, DateTime.UtcNow));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return StatusCode(500, new ApiResponse<string>(false, "An error occurred while retrieving purchase history", string.Empty, DateTime.UtcNow));
         }
@@ -71,7 +71,7 @@ public class CustomerPurchaseHistoryController : ControllerBase
         try
         {
             var customerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (customerIdClaim == null) 
+            if (customerIdClaim == null)
                 return Unauthorized(new ApiResponse<string>(false, "Customer ID not found", string.Empty, DateTime.UtcNow));
 
             var customerId = int.Parse(customerIdClaim);
@@ -89,10 +89,10 @@ public class CustomerPurchaseHistoryController : ControllerBase
 
             var response = new CustomerPurchaseDetailResponse(
                 purchase.Id,
-                purchase.Customer.FullName,
-                purchase.Customer.Phone,
-                purchase.Customer.VehicleNumber,
-                purchase.CreatedBy.FullName,
+                purchase.Customer?.FullName ?? string.Empty,       // Fix #3
+                purchase.Customer?.Phone ?? string.Empty,
+                purchase.Customer?.VehicleNumber ?? string.Empty,
+                purchase.CreatedBy?.FullName ?? string.Empty,      // Fix #4
                 purchase.InvoiceDate,
                 purchase.SubTotal,
                 purchase.DiscountAmount,
@@ -101,8 +101,8 @@ public class CustomerPurchaseHistoryController : ControllerBase
                 purchase.Notes,
                 purchase.CreatedAt,
                 purchase.Items.Select(i => new PurchaseItemResponse(
-                    i.Part.Name,
-                    i.Part.Category,
+                    i.Part != null ? i.Part.Name : string.Empty,       // Fix #5
+                    i.Part != null ? i.Part.Category : string.Empty,
                     i.Quantity,
                     i.UnitPrice,
                     i.TotalPrice
@@ -111,7 +111,7 @@ public class CustomerPurchaseHistoryController : ControllerBase
 
             return Ok(new ApiResponse<CustomerPurchaseDetailResponse>(true, "Purchase details retrieved successfully", response, DateTime.UtcNow));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return StatusCode(500, new ApiResponse<string>(false, "An error occurred while retrieving purchase details", string.Empty, DateTime.UtcNow));
         }

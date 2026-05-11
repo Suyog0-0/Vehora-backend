@@ -50,7 +50,7 @@ public class AdminServiceAppointmentsController : ControllerBase
 
             return Ok(new ApiResponse<object>(true, "Appointments retrieved successfully", appointments, DateTime.UtcNow));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return StatusCode(500, new ApiResponse<string>(false, "An error occurred while retrieving appointments", string.Empty, DateTime.UtcNow));
         }
@@ -80,7 +80,7 @@ public class AdminServiceAppointmentsController : ControllerBase
 
             return Ok(new ApiResponse<string>(true, "Appointment status updated successfully", string.Empty, DateTime.UtcNow));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return StatusCode(500, new ApiResponse<string>(false, "An error occurred while updating appointment status", string.Empty, DateTime.UtcNow));
         }
@@ -117,7 +117,7 @@ public class AdminServiceAppointmentsController : ControllerBase
 
             return Ok(new ApiResponse<object>(true, "Appointment retrieved successfully", response, DateTime.UtcNow));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return StatusCode(500, new ApiResponse<string>(false, "An error occurred while retrieving appointment", string.Empty, DateTime.UtcNow));
         }

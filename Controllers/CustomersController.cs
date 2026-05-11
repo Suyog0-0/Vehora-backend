@@ -59,8 +59,20 @@ public class CustomersController : ControllerBase
         if (await _db.Customers.AnyAsync(c => c.Email == request.Email))
             return BadRequest(new { message = "A customer with this email already exists." });
 
-        var count = await _db.Customers.CountAsync();
-        var customerId = $"VHR-{(count + 1):D6}";
+        // Fix: use max numeric suffix instead of count to avoid duplicates after deletions
+        var existingIds = await _db.Customers
+            .Select(c => c.CustomerId)
+            .ToListAsync();
+
+        var maxNumber = existingIds
+            .Select(id => {
+                var parts = id.Split('-');
+                return parts.Length == 2 && int.TryParse(parts[1], out var n) ? n : 0;
+            })
+            .DefaultIfEmpty(0)
+            .Max();
+
+        var customerId = $"VHR-{(maxNumber + 1):D6}";
 
         var customer = new Customer
         {
@@ -100,6 +112,9 @@ public class CustomersController : ControllerBase
         if (customer.IsDefault)
             return BadRequest(new { message = "The default customer account cannot be edited." });
 
+        if (await _db.Customers.AnyAsync(c => c.Email == request.Email && c.Id != id))
+            return BadRequest(new { message = "A customer with this email already exists." });
+
         customer.FullName = request.FullName;
         customer.Phone = request.Phone;
         customer.Email = request.Email;
@@ -109,18 +124,14 @@ public class CustomersController : ControllerBase
         customer.VehicleModel = request.VehicleModel;
         customer.VehicleYear = request.VehicleYear;
 
-        // ── Password change: only allowed when currentPassword is correct ──────
         if (!string.IsNullOrWhiteSpace(request.NewPassword))
         {
-            // 1. currentPassword must be provided
             if (string.IsNullOrWhiteSpace(request.CurrentPassword))
                 return BadRequest(new { message = "Current password is required to set a new password." });
 
-            // 2. currentPassword must match the stored hash
             if (!BCrypt.Net.BCrypt.Verify(request.CurrentPassword, customer.PasswordHash))
                 return BadRequest(new { message = "Current password is incorrect." });
 
-            // 3. New password must be at least 6 characters
             if (request.NewPassword.Length < 6)
                 return BadRequest(new { message = "New password must be at least 6 characters." });
 

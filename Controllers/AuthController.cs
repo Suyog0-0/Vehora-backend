@@ -20,7 +20,6 @@ public class AuthController : ControllerBase
         _jwt = jwt;
     }
 
-    // Staff login (Admin / Staff roles)
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginRequest request)
     {
@@ -34,7 +33,6 @@ public class AuthController : ControllerBase
         return Ok(new LoginResponse(token, staff.Role, staff.FullName, staff.Id));
     }
 
-    // Customer login
     [HttpPost("customer-login")]
     public async Task<IActionResult> CustomerLogin([FromBody] LoginRequest request)
     {
@@ -48,16 +46,12 @@ public class AuthController : ControllerBase
         return Ok(new LoginResponse(token, "Customer", customer.FullName, customer.Id));
     }
 
-    // Customer self-registration (public — no auth needed)
     [HttpPost("customer-register")]
     public async Task<IActionResult> CustomerRegister([FromBody] CustomerRegisterRequest request)
     {
-        // Check duplicate email
         if (await _db.Customers.AnyAsync(c => c.Email == request.Email))
             return BadRequest(new { message = "An account with this email already exists." });
 
-        // We need a staff ID for RegisteredByStaffId (FK is non-nullable).
-        // Find the default/system staff (IsDefault == true) or first admin.
         var systemStaff = await _db.Staff
             .Where(s => s.IsActive)
             .OrderBy(s => s.Id)
@@ -66,9 +60,20 @@ public class AuthController : ControllerBase
         if (systemStaff == null)
             return StatusCode(500, new { message = "System not configured. Please contact admin." });
 
-        // Generate customer ID matching existing format VHR-000001
-        var count = await _db.Customers.CountAsync();
-        var customerId = $"VHR-{(count + 1):D6}";
+        // Fix: use max numeric suffix instead of count to avoid duplicates after deletions
+        var existingIds = await _db.Customers
+            .Select(c => c.CustomerId)
+            .ToListAsync();
+
+        var maxNumber = existingIds
+            .Select(id => {
+                var parts = id.Split('-');
+                return parts.Length == 2 && int.TryParse(parts[1], out var n) ? n : 0;
+            })
+            .DefaultIfEmpty(0)
+            .Max();
+
+        var customerId = $"VHR-{(maxNumber + 1):D6}";
 
         var customer = new Customer
         {
@@ -82,7 +87,7 @@ public class AuthController : ControllerBase
             VehicleModel = request.VehicleModel,
             VehicleYear = request.VehicleYear,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
-            RegisteredByStaffId = systemStaff.Id,   // system staff as registrar
+            RegisteredByStaffId = systemStaff.Id,
             IsDefault = false,
             CreatedAt = DateTime.UtcNow,
         };

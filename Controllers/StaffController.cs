@@ -40,11 +40,25 @@ public class StaffController : ControllerBase
     public async Task<IActionResult> Create([FromBody] CreateStaffRequest request)
     {
         if (await _db.Staff.AnyAsync(s => s.Email == request.Email))
-            return BadRequest(new { message = "Email already in use." });
+            return BadRequest(new { message = "A staff member with this email already exists." });
 
         var prefix = request.Role == "Admin" ? "ADMIN" : "STAFF";
-        var count = await _db.Staff.CountAsync(s => s.Role == request.Role);
-        var staffId = $"{prefix}-{(count + 1):D6}";
+
+        // Fix: use max numeric suffix instead of count to avoid duplicates after deletions
+        var existingIds = await _db.Staff
+            .Where(s => s.Role == request.Role)
+            .Select(s => s.StaffId)
+            .ToListAsync();
+
+        var maxNumber = existingIds
+            .Select(id => {
+                var parts = id.Split('-');
+                return parts.Length == 2 && int.TryParse(parts[1], out var n) ? n : 0;
+            })
+            .DefaultIfEmpty(0)
+            .Max();
+
+        var staffId = $"{prefix}-{(maxNumber + 1):D6}";
 
         var staff = new Staff
         {
@@ -72,6 +86,9 @@ public class StaffController : ControllerBase
 
         if (staff.IsDefault)
             return BadRequest(new { message = "Default staff accounts cannot be edited." });
+
+        if (await _db.Staff.AnyAsync(s => s.Email == request.Email && s.Id != id))
+            return BadRequest(new { message = "A staff member with this email already exists." });
 
         staff.FullName = request.FullName;
         staff.Email = request.Email;

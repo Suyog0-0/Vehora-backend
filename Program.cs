@@ -169,6 +169,21 @@ using (var scope = app.Services.CreateScope())
         });
     }
 
+    // Part
+    if (!db.Parts.Any(p => p.Name == "Default Part"))
+    {
+        db.Parts.Add(new VehoraBackend.Models.Part
+        {
+            Name = "Default Part",
+            Category = "General",
+            Price = 0.00m,
+            StockQuantity = 0,
+            Description = "System default part. Do not delete.",
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow,
+        });
+    }
+
     db.SaveChanges();
 }
 

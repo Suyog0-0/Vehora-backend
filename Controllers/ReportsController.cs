@@ -26,19 +26,23 @@ public class ReportsController : ControllerBase
     {
         var target = date ?? DateOnly.FromDateTime(DateTime.UtcNow);
 
+        // Use date range instead of DateOnly.FromDateTime — avoids EF Core translation issue with PostgreSQL
+        var startDate = new DateTime(target.Year, target.Month, target.Day, 0, 0, 0, DateTimeKind.Utc);
+        var endDate = startDate.AddDays(1).AddTicks(-1);
+
         var revenue = await _db.SalesInvoices
-            .Where(s => DateOnly.FromDateTime(s.InvoiceDate) == target)
+            .Where(s => s.InvoiceDate >= startDate && s.InvoiceDate <= endDate)
             .SumAsync(s => (decimal?)s.TotalAmount) ?? 0;
 
         var expenses = await _db.PurchaseInvoices
-            .Where(p => DateOnly.FromDateTime(p.InvoiceDate) == target)
+            .Where(p => p.InvoiceDate >= startDate && p.InvoiceDate <= endDate)
             .SumAsync(p => (decimal?)p.TotalAmount) ?? 0;
 
         var salesCount = await _db.SalesInvoices
-            .CountAsync(s => DateOnly.FromDateTime(s.InvoiceDate) == target);
+            .CountAsync(s => s.InvoiceDate >= startDate && s.InvoiceDate <= endDate);
 
         var purchaseCount = await _db.PurchaseInvoices
-            .CountAsync(p => DateOnly.FromDateTime(p.InvoiceDate) == target);
+            .CountAsync(p => p.InvoiceDate >= startDate && p.InvoiceDate <= endDate);
 
         return Ok(new FinancialReportResponse(
             Period: target.ToString("yyyy-MM-dd"),
@@ -54,22 +58,26 @@ public class ReportsController : ControllerBase
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> GetMonthlyReport([FromQuery] int? year, [FromQuery] int? month)
     {
-        var targetYear = year ?? DateTime.UtcNow.Year;
-        var targetMonth = month ?? DateTime.UtcNow.Month;
+        int targetYear = year ?? DateTime.UtcNow.Year;
+        int targetMonth = month ?? DateTime.UtcNow.Month;
+
+        // Use date range instead of .Year/.Month — avoids int overflow in PostgreSQL
+        var startDate = new DateTime(targetYear, targetMonth, 1, 0, 0, 0, DateTimeKind.Utc);
+        var endDate = startDate.AddMonths(1).AddTicks(-1);
 
         var revenue = await _db.SalesInvoices
-            .Where(s => s.InvoiceDate.Year == targetYear && s.InvoiceDate.Month == targetMonth)
+            .Where(s => s.InvoiceDate >= startDate && s.InvoiceDate <= endDate)
             .SumAsync(s => (decimal?)s.TotalAmount) ?? 0;
 
         var expenses = await _db.PurchaseInvoices
-            .Where(p => p.InvoiceDate.Year == targetYear && p.InvoiceDate.Month == targetMonth)
+            .Where(p => p.InvoiceDate >= startDate && p.InvoiceDate <= endDate)
             .SumAsync(p => (decimal?)p.TotalAmount) ?? 0;
 
         var salesCount = await _db.SalesInvoices
-            .CountAsync(s => s.InvoiceDate.Year == targetYear && s.InvoiceDate.Month == targetMonth);
+            .CountAsync(s => s.InvoiceDate >= startDate && s.InvoiceDate <= endDate);
 
         var purchaseCount = await _db.PurchaseInvoices
-            .CountAsync(p => p.InvoiceDate.Year == targetYear && p.InvoiceDate.Month == targetMonth);
+            .CountAsync(p => p.InvoiceDate >= startDate && p.InvoiceDate <= endDate);
 
         return Ok(new FinancialReportResponse(
             Period: $"{targetYear}-{targetMonth:D2}",
@@ -85,21 +93,25 @@ public class ReportsController : ControllerBase
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> GetYearlyReport([FromQuery] int? year)
     {
-        var targetYear = year ?? DateTime.UtcNow.Year;
+        int targetYear = year ?? DateTime.UtcNow.Year;
+
+        // Use date range instead of .Year — avoids int overflow in PostgreSQL
+        var startDate = new DateTime(targetYear, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var endDate = new DateTime(targetYear, 12, 31, 23, 59, 59, 999, DateTimeKind.Utc);
 
         var revenue = await _db.SalesInvoices
-            .Where(s => s.InvoiceDate.Year == targetYear)
+            .Where(s => s.InvoiceDate >= startDate && s.InvoiceDate <= endDate)
             .SumAsync(s => (decimal?)s.TotalAmount) ?? 0;
 
         var expenses = await _db.PurchaseInvoices
-            .Where(p => p.InvoiceDate.Year == targetYear)
+            .Where(p => p.InvoiceDate >= startDate && p.InvoiceDate <= endDate)
             .SumAsync(p => (decimal?)p.TotalAmount) ?? 0;
 
         var salesCount = await _db.SalesInvoices
-            .CountAsync(s => s.InvoiceDate.Year == targetYear);
+            .CountAsync(s => s.InvoiceDate >= startDate && s.InvoiceDate <= endDate);
 
         var purchaseCount = await _db.PurchaseInvoices
-            .CountAsync(p => p.InvoiceDate.Year == targetYear);
+            .CountAsync(p => p.InvoiceDate >= startDate && p.InvoiceDate <= endDate);
 
         return Ok(new FinancialReportResponse(
             Period: targetYear.ToString(),
@@ -119,7 +131,6 @@ public class ReportsController : ControllerBase
         if (top <= 0 || top > 100)
             return BadRequest(new { message = "top must be between 1 and 100." });
 
-        // Load into memory first, then group — avoids EF Core translation issue
         var invoices = await _db.SalesInvoices
             .Include(s => s.Customer)
             .ToListAsync();
@@ -146,7 +157,6 @@ public class ReportsController : ControllerBase
     {
         const int minPurchases = 3;
 
-        // Load into memory first, then group — avoids EF Core translation issue
         var invoices = await _db.SalesInvoices
             .Include(s => s.Customer)
             .ToListAsync();
@@ -173,7 +183,6 @@ public class ReportsController : ControllerBase
     {
         var oneMonthAgo = DateTime.UtcNow.AddMonths(-1);
 
-        // Load into memory first, then group — avoids EF Core translation issue
         var invoices = await _db.SalesInvoices
             .Include(s => s.Customer)
             .Where(s => !s.IsPaid && s.InvoiceDate <= oneMonthAgo)

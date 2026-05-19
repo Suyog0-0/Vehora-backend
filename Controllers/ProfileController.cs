@@ -1,4 +1,5 @@
 ﻿using System.Security.Claims;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -94,6 +95,10 @@ public class ProfileController : ControllerBase
 
         if (customer == null) return NotFound(new { message = "Profile not found." });
 
+        var tokenEmail = User.FindFirst(ClaimTypes.Email)?.Value;
+        if (!string.Equals(tokenEmail, customer.Email, StringComparison.OrdinalIgnoreCase))
+            return Unauthorized(new { message = "Your email was changed. Please log in again." });
+
         return Ok(MapToProfileResponse(customer));
     }
 
@@ -114,11 +119,15 @@ public class ProfileController : ControllerBase
         if (await _db.Customers.AnyAsync(c => c.Email == request.Email && c.Id != customerId))
             return BadRequest(new { message = "Email is already in use by another account." });
 
+        var vehicleNumber = NormalizeVehicleNumber(request.VehicleNumber);
+        if (await _db.Customers.AnyAsync(c => c.VehicleNumber == vehicleNumber && c.Id != customerId))
+            return BadRequest(new { message = "A customer with this vehicle number already exists." });
+
         customer.FullName = request.FullName;
         customer.Phone = request.Phone;
         customer.Email = request.Email;
         customer.Address = request.Address;
-        customer.VehicleNumber = request.VehicleNumber;
+        customer.VehicleNumber = vehicleNumber;
         customer.VehicleMake = request.VehicleMake;
         customer.VehicleModel = request.VehicleModel;
         customer.VehicleYear = request.VehicleYear;
@@ -208,4 +217,7 @@ public class ProfileController : ControllerBase
             c.CreatedAt,
             c.ProfilePictureUrl          
         );
+
+    private static string NormalizeVehicleNumber(string vehicleNumber) =>
+        Regex.Replace(vehicleNumber.Trim(), @"\s+", " ").ToUpperInvariant();
 }

@@ -85,6 +85,9 @@ namespace VehoraBackend.Migrations
 
                     b.HasIndex("RegisteredByStaffId");
 
+                    b.HasIndex("VehicleNumber")
+                        .IsUnique();
+
                     b.ToTable("Customers");
                 });
 

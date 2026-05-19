@@ -5,7 +5,8 @@
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<RootNamespace>VehoraBackend</RootNamespace>
-	</PropertyGroup>
+	  <UserSecretsId>ee84cd44-34a3-4c9a-a65a-ab438c93bd23</UserSecretsId>
+  </PropertyGroup>
 
 	<ItemGroup>
 		<PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />

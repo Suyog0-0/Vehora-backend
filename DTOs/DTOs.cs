@@ -58,7 +58,8 @@ public record CustomerProfileResponse(
     int VehicleYear,
     string RegisteredBy,
     DateTime CreatedAt,
-    string? ProfilePictureUrl
+    string? ProfilePictureUrl,
+    bool IsDefault
 );
 
 public record UpdateCustomerProfileRequest(
@@ -125,7 +126,7 @@ public record SalesInvoiceItemResponse(int Id, int PartId, string PartName, stri
 public record SalesInvoiceResponse(int Id, int CustomerId, string CustomerName, string CustomerPhone, string VehicleNumber, string CreatedByName, DateTime InvoiceDate, decimal SubTotal, decimal DiscountAmount, decimal TotalAmount, bool IsPaid, string? Notes, DateTime CreatedAt, bool EmailSent, DateTime? EmailSentAt, string? EmailSentTo, List<SalesInvoiceItemResponse> Items);
 
 // Profile
-public record ProfileResponse(int Id, string FullName, string Email, string Phone, string Role, bool IsActive, DateTime CreatedAt);
+public record ProfileResponse(int Id, string FullName, string Email, string Phone, string Role, bool IsActive, DateTime CreatedAt, bool IsDefault);
 public record UpdateProfileRequest(string FullName, string Email, string Phone, string? CurrentPassword, string? NewPassword);
 
 public record SendInvoiceEmailRequest(string? ToEmail);

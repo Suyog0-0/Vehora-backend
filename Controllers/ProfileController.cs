@@ -38,7 +38,7 @@ public class ProfileController : ControllerBase
 
         return Ok(new ProfileResponse(
             staff.Id, staff.FullName, staff.Email,
-            staff.Phone, staff.Role, staff.IsActive, staff.CreatedAt));
+            staff.Phone, staff.Role, staff.IsActive, staff.CreatedAt, staff.IsDefault));
     }
 
     /// PUT api/profile
@@ -51,6 +51,9 @@ public class ProfileController : ControllerBase
 
         var staff = await _db.Staff.FindAsync(staffId);
         if (staff == null) return NotFound(new { message = "Profile not found." });
+
+        if (staff.IsDefault)
+            return BadRequest(new { message = "Default staff profile cannot be edited." });
 
         if (await _db.Staff.AnyAsync(s => s.Email == request.Email && s.Id != staffId))
             return BadRequest(new { message = "Email is already in use by another account." });
@@ -74,7 +77,7 @@ public class ProfileController : ControllerBase
 
         return Ok(new ProfileResponse(
             staff.Id, staff.FullName, staff.Email,
-            staff.Phone, staff.Role, staff.IsActive, staff.CreatedAt));
+            staff.Phone, staff.Role, staff.IsActive, staff.CreatedAt, staff.IsDefault));
     }
 
     // ═══════════════════════════════════════════════════════════════════════
@@ -115,6 +118,9 @@ public class ProfileController : ControllerBase
             .FirstOrDefaultAsync(c => c.Id == customerId);
 
         if (customer == null) return NotFound(new { message = "Profile not found." });
+
+        if (customer.IsDefault)
+            return BadRequest(new { message = "Default customer profile cannot be edited." });
 
         if (await _db.Customers.AnyAsync(c => c.Email == request.Email && c.Id != customerId))
             return BadRequest(new { message = "Email is already in use by another account." });
@@ -215,7 +221,8 @@ public class ProfileController : ControllerBase
             c.VehicleYear,
             c.RegisteredBy?.FullName ?? "Self",
             c.CreatedAt,
-            c.ProfilePictureUrl          
+            c.ProfilePictureUrl,
+            c.IsDefault
         );
 
     private static string NormalizeVehicleNumber(string vehicleNumber) =>

@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -56,8 +57,15 @@ public class CustomersController : ControllerBase
         if (string.IsNullOrWhiteSpace(request.Password))
             return BadRequest(new { message = "Password is required." });
 
+        if (!IsValidPassword(request.Password))
+            return BadRequest(new { message = "Password must be 6-32 characters and include at least one uppercase letter and one number." });
+
         if (await _db.Customers.AnyAsync(c => c.Email == request.Email))
             return BadRequest(new { message = "A customer with this email already exists." });
+
+        var vehicleNumber = NormalizeVehicleNumber(request.VehicleNumber);
+        if (await _db.Customers.AnyAsync(c => c.VehicleNumber == vehicleNumber))
+            return BadRequest(new { message = "A customer with this vehicle number already exists." });
 
         // Fix: use max numeric suffix instead of count to avoid duplicates after deletions
         var existingIds = await _db.Customers
@@ -81,7 +89,7 @@ public class CustomersController : ControllerBase
             Phone = request.Phone,
             Email = request.Email,
             Address = request.Address,
-            VehicleNumber = request.VehicleNumber,
+            VehicleNumber = vehicleNumber,
             VehicleMake = request.VehicleMake,
             VehicleModel = request.VehicleModel,
             VehicleYear = request.VehicleYear,
@@ -115,28 +123,51 @@ public class CustomersController : ControllerBase
         if (await _db.Customers.AnyAsync(c => c.Email == request.Email && c.Id != id))
             return BadRequest(new { message = "A customer with this email already exists." });
 
-        customer.FullName = request.FullName;
-        customer.Phone = request.Phone;
-        customer.Email = request.Email;
-        customer.Address = request.Address;
-        customer.VehicleNumber = request.VehicleNumber;
-        customer.VehicleMake = request.VehicleMake;
-        customer.VehicleModel = request.VehicleModel;
-        customer.VehicleYear = request.VehicleYear;
+        var vehicleNumber = NormalizeVehicleNumber(request.VehicleNumber);
+        if (await _db.Customers.AnyAsync(c => c.VehicleNumber == vehicleNumber && c.Id != id))
+            return BadRequest(new { message = "A customer with this vehicle number already exists." });
 
-        if (!string.IsNullOrWhiteSpace(request.NewPassword))
+        var hasAnyPasswordField =
+            !string.IsNullOrWhiteSpace(request.CurrentPassword) ||
+            !string.IsNullOrWhiteSpace(request.NewPassword) ||
+            !string.IsNullOrWhiteSpace(request.ConfirmNewPassword);
+
+        var shouldChangePassword = request.ChangePassword || hasAnyPasswordField;
+
+        if (shouldChangePassword)
         {
             if (string.IsNullOrWhiteSpace(request.CurrentPassword))
-                return BadRequest(new { message = "Current password is required to set a new password." });
+                return BadRequest(new { message = "Current password is required to change the customer password." });
+
+            if (string.IsNullOrWhiteSpace(request.NewPassword))
+                return BadRequest(new { message = "New password is required." });
+
+            if (string.IsNullOrWhiteSpace(request.ConfirmNewPassword))
+                return BadRequest(new { message = "Confirm new password is required." });
+
+            if (request.NewPassword != request.ConfirmNewPassword)
+                return BadRequest(new { message = "New password and confirm password do not match." });
 
             if (!BCrypt.Net.BCrypt.Verify(request.CurrentPassword, customer.PasswordHash))
                 return BadRequest(new { message = "Current password is incorrect." });
 
-            if (request.NewPassword.Length < 6)
-                return BadRequest(new { message = "New password must be at least 6 characters." });
+            if (!IsValidPassword(request.NewPassword))
+                return BadRequest(new { message = "New password must be 6-32 characters and include at least one uppercase letter and one number." });
+
+            if (request.CurrentPassword == request.NewPassword)
+                return BadRequest(new { message = "New password must be different from current password." });
 
             customer.PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.NewPassword);
         }
+
+        customer.FullName = request.FullName;
+        customer.Phone = request.Phone;
+        customer.Email = request.Email;
+        customer.Address = request.Address;
+        customer.VehicleNumber = vehicleNumber;
+        customer.VehicleMake = request.VehicleMake;
+        customer.VehicleModel = request.VehicleModel;
+        customer.VehicleYear = request.VehicleYear;
 
         await _db.SaveChangesAsync();
         return Ok(new CustomerResponse(
@@ -189,4 +220,12 @@ public class CustomersController : ControllerBase
 
         return Ok(result);
     }
+
+    private static string NormalizeVehicleNumber(string vehicleNumber) =>
+        Regex.Replace(vehicleNumber.Trim(), @"\s+", " ").ToUpperInvariant();
+
+    private static bool IsValidPassword(string password) =>
+        password.Length is >= 6 and <= 32 &&
+        password.Any(char.IsUpper) &&
+        password.Any(char.IsDigit);
 }

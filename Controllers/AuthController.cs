@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Text.RegularExpressions;
 using VehoraBackend.Data;
 using VehoraBackend.DTOs;
 using VehoraBackend.Models;
@@ -52,6 +53,10 @@ public class AuthController : ControllerBase
         if (await _db.Customers.AnyAsync(c => c.Email == request.Email))
             return BadRequest(new { message = "An account with this email already exists." });
 
+        var vehicleNumber = NormalizeVehicleNumber(request.VehicleNumber);
+        if (await _db.Customers.AnyAsync(c => c.VehicleNumber == vehicleNumber))
+            return BadRequest(new { message = "A customer with this vehicle number already exists." });
+
         var systemStaff = await _db.Staff
             .Where(s => s.IsActive)
             .OrderBy(s => s.Id)
@@ -82,7 +87,7 @@ public class AuthController : ControllerBase
             Phone = request.Phone,
             Email = request.Email,
             Address = request.Address,
-            VehicleNumber = request.VehicleNumber,
+            VehicleNumber = vehicleNumber,
             VehicleMake = request.VehicleMake,
             VehicleModel = request.VehicleModel,
             VehicleYear = request.VehicleYear,
@@ -97,4 +102,7 @@ public class AuthController : ControllerBase
 
         return Ok(new { message = "Registration successful. Please log in." });
     }
+
+    private static string NormalizeVehicleNumber(string vehicleNumber) =>
+        Regex.Replace(vehicleNumber.Trim(), @"\s+", " ").ToUpperInvariant();
 }

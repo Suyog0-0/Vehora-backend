@@ -108,10 +108,11 @@ public class PdfService
                                 {
                                     if (inv.IsPaid)
                                         e.Background(C(GreenBg)).Padding(4).PaddingLeft(10).PaddingRight(10)
-                                            .Text("✓  PAID").Bold().FontSize(11).FontColor(C(GreenPaid));
+                                        .Text("PAID").Bold().FontSize(11).FontColor(C(GreenPaid));
                                     else
                                         e.Background(C(AmberBg)).Padding(4).PaddingLeft(10).PaddingRight(10)
-                                            .Text("⏳  CREDIT — UNPAID").Bold().FontSize(11).FontColor(C(AmberUnpaid));
+                                            .Text("CREDIT - UNPAID").Bold().FontSize(11).FontColor(C(AmberUnpaid));
+
                                 });
                             });
 

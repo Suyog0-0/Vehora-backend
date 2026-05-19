@@ -74,7 +74,7 @@ public class EmailService
         var mail = new MailMessage
         {
             From = new MailAddress(smtpUser, fromName),
-            Subject = $"Payment Reminder — Outstanding Balance at Vehora",
+            Subject = $"Payment Reminder - Outstanding Balance at Vehora",
             Body = BuildOverdueReminderHtml(customer, overdueInvoices, totalOutstanding),
             IsBodyHtml = true,
         };
@@ -130,12 +130,11 @@ public class EmailService
                 <tr>
                   <td>
                     <div style="display:inline-block;">
-                        <div style="width:44px;height:44px;background:#4f46e5;border-radius:10px;
-                                    display:inline-block;text-align:center;line-height:44px;">
-                          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;">
-                            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
-                          </svg>
-                        </div>
+                    <div style="width:44px;height:44px;background:#4f46e5;border-radius:10px;display:inline-block;text-align:center;vertical-align:middle;position:relative;">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);">
+                        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                      </svg>
+                    </div>
                       <div style="display:inline-block;vertical-align:middle;margin-left:12px;">
                         <div style="font-size:22px;font-weight:900;color:#fff;">Vehora</div>
                         <div style="font-size:10px;color:#818cf8;letter-spacing:3px;font-weight:700;text-transform:uppercase;">Logistics Pro</div>
@@ -144,7 +143,7 @@ public class EmailService
                   </td>
                   <td align="right">
                     <div style="background:#7f1d1d;border:1px solid #ef4444;border-radius:8px;padding:8px 16px;display:inline-block;">
-                      <div style="font-size:13px;font-weight:800;color:#fca5a5;text-transform:uppercase;letter-spacing:1px;">⚠ Payment Reminder</div>
+                    <div style="font-size:13px;font-weight:800;color:#fca5a5;text-transform:uppercase;letter-spacing:1px;">! Payment Reminder</div>
                     </div>
                   </td>
                 </tr>
@@ -275,7 +274,7 @@ public class EmailService
 
         var paidBadge = inv.IsPaid
             ? """<span style="background:#064e3b;color:#6ee7b7;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;">✓ PAID</span>"""
-            : """<span style="background:#78350f;color:#fcd34d;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;">⏳ CREDIT — UNPAID</span>""";
+            : """<span style="background:#78350f;color:#fcd34d;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;">CREDIT — UNPAID</span>""";
 
         sb.Append($"""
 <!DOCTYPE html>
@@ -298,12 +297,11 @@ public class EmailService
                 <tr>
                   <td>
                     <div style="display:inline-flex;align-items:center;gap:12px;">
-                        <div style="width:44px;height:44px;background:#4f46e5;border-radius:10px;
-                                    display:inline-block;text-align:center;line-height:44px;">
-                          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;">
-                            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
-                          </svg>
-                        </div>
+                    <div style="width:44px;height:44px;background:#4f46e5;border-radius:10px;display:inline-block;text-align:center;vertical-align:middle;position:relative;">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);">
+                        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                      </svg>
+                    </div>
                       <div style="display:inline-block;vertical-align:middle;margin-left:12px;">
                         <div style="font-size:22px;font-weight:900;color:#fff;letter-spacing:-0.5px;">Vehora</div>
                         <div style="font-size:10px;color:#818cf8;letter-spacing:3px;font-weight:700;text-transform:uppercase;">Logistics Pro</div>

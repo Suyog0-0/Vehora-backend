@@ -176,8 +176,8 @@ using (var scope = app.Services.CreateScope())
         {
             Name = "Default Part",
             Category = "General",
-            Price = 0.00m,
-            StockQuantity = 0,
+            Price = 1000.00m,
+            StockQuantity = 20,
             Description = "System default part. Do not delete.",
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow,

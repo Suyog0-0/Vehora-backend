@@ -62,6 +62,7 @@ public class AdminPartRequestsController : ControllerBase
 
     /// <summary>
     /// Updates the status of a part request.
+    /// When status becomes "Available", the part is automatically added to inventory.
     /// </summary>
     [HttpPut("{id}/status")]
     public async Task<IActionResult> UpdatePartRequestStatus(int id, [FromBody] UpdateStatusRequest request)
@@ -77,12 +78,53 @@ public class AdminPartRequestsController : ControllerBase
             if (!validStatuses.Contains(request.Status))
                 return BadRequest(new ApiResponse<string>(false, "Invalid status", string.Empty, DateTime.UtcNow));
 
+            var previousStatus = partRequest.Status;
             partRequest.Status = request.Status;
             partRequest.UpdatedAt = DateTime.UtcNow;
 
+            // When a custom part is marked as Available (Ordered → Available),
+            // automatically add it to the Parts inventory so it can be used.
+            if (request.Status == "Available" && previousStatus == "Ordered")
+            {
+                // Check if a part with the same name and category already exists
+                var existingPart = await _db.Parts
+                    .FirstOrDefaultAsync(p =>
+                        p.Name.ToLower() == partRequest.PartName.ToLower() &&
+                        p.Category.ToLower() == partRequest.Category.ToLower());
+
+                if (existingPart != null)
+                {
+                    // Part already in inventory — increase stock by requested quantity
+                    existingPart.StockQuantity += partRequest.QuantityRequested;
+                    existingPart.UpdatedAt = DateTime.UtcNow;
+                }
+                else
+                {
+                    // Create a new inventory entry for this custom part
+                    var newPart = new Part
+                    {
+                        Name = partRequest.PartName,
+                        Category = partRequest.Category,
+                        // Use MaxPrice as the price if provided, otherwise default to 0 (admin can update later)
+                        Price = partRequest.MaxPrice.HasValue ? partRequest.MaxPrice.Value : 0,
+                        StockQuantity = partRequest.QuantityRequested,
+                        Description = string.IsNullOrWhiteSpace(partRequest.Description)
+                            ? $"Custom part added via customer request. Vehicle: {partRequest.VehicleCompatibility}."
+                            : partRequest.Description,
+                        CreatedAt = DateTime.UtcNow,
+                        UpdatedAt = DateTime.UtcNow,
+                    };
+                    _db.Parts.Add(newPart);
+                }
+            }
+
             await _db.SaveChangesAsync();
 
-            return Ok(new ApiResponse<string>(true, "Part request status updated successfully", string.Empty, DateTime.UtcNow));
+            var message = request.Status == "Available" && previousStatus == "Ordered"
+                ? "Part request marked as available and added to inventory successfully"
+                : "Part request status updated successfully";
+
+            return Ok(new ApiResponse<string>(true, message, string.Empty, DateTime.UtcNow));
         }
         catch (Exception)
         {

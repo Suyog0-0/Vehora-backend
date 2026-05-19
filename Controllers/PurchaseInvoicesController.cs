@@ -20,10 +20,6 @@ public class PurchaseInvoicesController : ControllerBase
         _db = db;
     }
 
-    /// <summary>
-    /// GET api/purchaseinvoices
-    /// Returns all purchase invoices with their line items.
-    /// </summary>
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
@@ -36,8 +32,8 @@ public class PurchaseInvoicesController : ControllerBase
             .OrderByDescending(p => p.InvoiceDate)
             .Select(p => new PurchaseInvoiceResponse(
                 p.Id,
-                p.VendorId,
-                p.Vendor!.Name,
+                p.VendorId ?? 0,
+                p.Vendor != null ? p.Vendor.Name : "[Deleted Vendor]",   // handle null
                 p.CreatedBy!.FullName,
                 p.InvoiceDate,
                 p.TotalAmount,
@@ -45,9 +41,9 @@ public class PurchaseInvoicesController : ControllerBase
                 p.CreatedAt,
                 p.Items.Select(i => new PurchaseInvoiceItemResponse(
                     i.Id,
-                    i.PartId,
-                    i.Part!.Name,
-                    i.Part.Category,
+                    i.PartId ?? 0,
+                    i.Part != null ? i.Part.Name : "[Deleted Part]",     // handle null
+                    i.Part != null ? i.Part.Category : "[Deleted]",      // handle null
                     i.Quantity,
                     i.UnitPrice,
                     i.TotalPrice
@@ -58,10 +54,6 @@ public class PurchaseInvoicesController : ControllerBase
         return Ok(invoices);
     }
 
-    /// <summary>
-    /// GET api/purchaseinvoices/{id}
-    /// Returns a single purchase invoice by ID.
-    /// </summary>
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id)
     {
@@ -78,8 +70,8 @@ public class PurchaseInvoicesController : ControllerBase
 
         return Ok(new PurchaseInvoiceResponse(
             invoice.Id,
-            invoice.VendorId,
-            invoice.Vendor!.Name,
+            invoice.VendorId ?? 0,
+            invoice.Vendor != null ? invoice.Vendor.Name : "[Deleted Vendor]",
             invoice.CreatedBy!.FullName,
             invoice.InvoiceDate,
             invoice.TotalAmount,
@@ -87,9 +79,9 @@ public class PurchaseInvoicesController : ControllerBase
             invoice.CreatedAt,
             invoice.Items.Select(i => new PurchaseInvoiceItemResponse(
                 i.Id,
-                i.PartId,
-                i.Part!.Name,
-                i.Part!.Category,
+                i.PartId ?? 0,
+                i.Part != null ? i.Part.Name : "[Deleted Part]",
+                i.Part != null ? i.Part.Category : "[Deleted]",
                 i.Quantity,
                 i.UnitPrice,
                 i.TotalPrice
@@ -97,27 +89,20 @@ public class PurchaseInvoicesController : ControllerBase
         ));
     }
 
-    /// <summary>
-    /// POST api/purchaseinvoices
-    /// Creates a purchase invoice and updates stock quantities.
-    /// </summary>
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreatePurchaseInvoiceRequest request)
     {
-        var staffIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        var staffIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
         if (staffIdClaim == null) return Unauthorized();
         var staffId = int.Parse(staffIdClaim);
 
-        // Validate vendor exists
         var vendor = await _db.Vendors.FindAsync(request.VendorId);
         if (vendor == null)
             return BadRequest(new { message = "Vendor not found." });
 
-        // Validate at least one item
         if (request.Items == null || request.Items.Count == 0)
             return BadRequest(new { message = "Invoice must have at least one item." });
 
-        // Validate all parts exist and build items
         var invoiceItems = new List<PurchaseInvoiceItem>();
         decimal totalAmount = 0;
 
@@ -144,11 +129,9 @@ public class PurchaseInvoicesController : ControllerBase
                 TotalPrice = lineTotal
             });
 
-            // ✅ Update stock quantity
             part.StockQuantity += itemRequest.Quantity;
         }
 
-        // Create the invoice
         var invoice = new PurchaseInvoice
         {
             VendorId = request.VendorId,
@@ -162,7 +145,6 @@ public class PurchaseInvoicesController : ControllerBase
         _db.PurchaseInvoices.Add(invoice);
         await _db.SaveChangesAsync();
 
-        // Reload with relations for response
         await _db.Entry(invoice).Reference(i => i.Vendor).LoadAsync();
         await _db.Entry(invoice).Reference(i => i.CreatedBy).LoadAsync();
         await _db.Entry(invoice).Collection(i => i.Items).Query()
@@ -171,8 +153,8 @@ public class PurchaseInvoicesController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = invoice.Id },
             new PurchaseInvoiceResponse(
                 invoice.Id,
-                invoice.VendorId,
-                invoice.Vendor!.Name,
+                invoice.VendorId ?? 0,
+                invoice.Vendor != null ? invoice.Vendor.Name : "[Deleted Vendor]",
                 invoice.CreatedBy!.FullName,
                 invoice.InvoiceDate,
                 invoice.TotalAmount,
@@ -180,9 +162,9 @@ public class PurchaseInvoicesController : ControllerBase
                 invoice.CreatedAt,
                 invoice.Items.Select(i => new PurchaseInvoiceItemResponse(
                     i.Id,
-                    i.PartId,
-                    i.Part!.Name,
-                    i.Part!.Category,
+                    i.PartId ?? 0,
+                    i.Part != null ? i.Part.Name : "[Deleted Part]",
+                    i.Part != null ? i.Part.Category : "[Deleted]",
                     i.Quantity,
                     i.UnitPrice,
                     i.TotalPrice

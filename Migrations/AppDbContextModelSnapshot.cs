@@ -209,7 +209,7 @@ namespace VehoraBackend.Migrations
                     b.Property<decimal>("TotalAmount")
                         .HasColumnType("decimal(18, 2)");
 
-                    b.Property<int>("VendorId")
+                    b.Property<int?>("VendorId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
@@ -229,7 +229,7 @@ namespace VehoraBackend.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("PartId")
+                    b.Property<int?>("PartId")
                         .HasColumnType("integer");
 
                     b.Property<int>("PurchaseInvoiceId")
@@ -368,7 +368,7 @@ namespace VehoraBackend.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("PartId")
+                    b.Property<int?>("PartId")
                         .HasColumnType("integer");
 
                     b.Property<int>("Quantity")
@@ -661,8 +661,7 @@ namespace VehoraBackend.Migrations
                     b.HasOne("VehoraBackend.Models.Vendor", "Vendor")
                         .WithMany()
                         .HasForeignKey("VendorId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("CreatedBy");
 
@@ -674,8 +673,7 @@ namespace VehoraBackend.Migrations
                     b.HasOne("VehoraBackend.Models.Part", "Part")
                         .WithMany()
                         .HasForeignKey("PartId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("VehoraBackend.Models.PurchaseInvoice", "PurchaseInvoice")
                         .WithMany("Items")
@@ -738,8 +736,7 @@ namespace VehoraBackend.Migrations
                     b.HasOne("VehoraBackend.Models.Part", "Part")
                         .WithMany()
                         .HasForeignKey("PartId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("VehoraBackend.Models.SalesInvoice", "SalesInvoice")
                         .WithMany("Items")

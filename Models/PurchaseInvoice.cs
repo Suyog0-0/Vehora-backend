@@ -3,7 +3,7 @@ namespace VehoraBackend.Models;
 public class PurchaseInvoice
 {
     public int Id { get; set; }
-    public int VendorId { get; set; }
+    public int? VendorId { get; set; }   // nullable so deleted vendors don't break history
     public Vendor? Vendor { get; set; }
     public int CreatedByStaffId { get; set; }
     public Staff? CreatedBy { get; set; }

@@ -25,34 +25,34 @@ public class SalesInvoicesController : ControllerBase
         _pdf = pdf;
     }
 
-    private static SalesInvoiceResponse ToResponse(SalesInvoice invoice) =>
-        new(
-            invoice.Id,
-            invoice.CustomerId,
-            invoice.Customer!.FullName,
-            invoice.Customer.Phone,
-            invoice.Customer.VehicleNumber,
-            invoice.CreatedBy!.FullName,
-            invoice.InvoiceDate,
-            invoice.SubTotal,
-            invoice.DiscountAmount,
-            invoice.TotalAmount,
-            invoice.IsPaid,
-            invoice.Notes,
-            invoice.CreatedAt,
-            invoice.EmailSent,
-            invoice.EmailSentAt,
-            invoice.EmailSentTo,
-            invoice.Items.Select(i => new SalesInvoiceItemResponse(
-                i.Id,
-                i.PartId,
-                i.Part!.Name,
-                i.Part!.Category,
-                i.Quantity,
-                i.UnitPrice,
-                i.TotalPrice
-            )).ToList()
-        );
+private static SalesInvoiceResponse ToResponse(SalesInvoice invoice) =>
+    new(
+        invoice.Id,
+        invoice.CustomerId,
+        invoice.Customer!.FullName,
+        invoice.Customer.Phone,
+        invoice.Customer.VehicleNumber,
+        invoice.CreatedBy!.FullName,
+        invoice.InvoiceDate,
+        invoice.SubTotal,
+        invoice.DiscountAmount,
+        invoice.TotalAmount,
+        invoice.IsPaid,
+        invoice.Notes,
+        invoice.CreatedAt,
+        invoice.EmailSent,
+        invoice.EmailSentAt,
+        invoice.EmailSentTo,
+        invoice.Items.Select(i => new SalesInvoiceItemResponse(
+            i.Id,
+            i.PartId ?? 0,
+            i.Part?.Name ?? "[Deleted Part]",      // handle null
+            i.Part?.Category ?? "[Deleted]",       // handle null
+            i.Quantity,
+            i.UnitPrice,
+            i.TotalPrice
+        )).ToList()
+    );
 
     [HttpGet]
     public async Task<IActionResult> GetAll()

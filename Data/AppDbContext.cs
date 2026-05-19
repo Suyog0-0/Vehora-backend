@@ -30,6 +30,10 @@ public class AppDbContext : DbContext
             .HasColumnType("decimal(18,2)");
 
         modelBuilder.Entity<Customer>()
+            .HasIndex(c => c.VehicleNumber)
+            .IsUnique();
+
+        modelBuilder.Entity<Customer>()
             .HasOne(c => c.RegisteredBy)
             .WithMany()
             .HasForeignKey(c => c.RegisteredByStaffId)
